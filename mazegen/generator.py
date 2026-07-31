@@ -1,18 +1,8 @@
 #!/usr/bin/env python3
-# ########################################################################### #
-#   shebang: 1                                                                #
-#                                                          :::      ::::::::  #
-#   generator.py                                         :+:      :+:    :+:  #
-#                                                      +:+ +:+         +:+    #
-#   By: belaindr <belaindr@student.42antananarivo.   +#+  +:+       +#+       #
-#                                                  +#+#+#+#+#+   +#+          #
-#   Created: 2026/07/28 08:19:42 by belaindr            #+#    #+#            #
-#   Updated: 2026/07/28 13:51:16 by belaindr           ###   ########.fr      #
-#                                                                             #
-# ########################################################################### #
-
 
 import sys
+from typing import Any
+
 try:
     from pydantic import Field
     from pydantic import BaseModel, model_validator
@@ -21,41 +11,107 @@ except ImportError as e:
     sys.exit(1)
 
 
-def config_Validator(config: dict[str, str]) -> None:
+class ConfigLoadError(Exception):
+    ...
+
+
+def config_validator(config: dict[str, str]) -> None:
     mandatory = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
     # SEED, #ALGO
     for key in mandatory:
         if key not in config:
-            print(f"Error: Missing required key {key}")
-            sys.exit(1)
+            raise ConfigLoadError(f"Error: Missing required key {key}")
 
 
-def Load_config(filename: str) -> dict[str, str]:
-    config: dict[str, str] = {}
+def load_config(filename: str) -> dict[str, str]:
     try:
         with open(filename, mode="r") as file:
-            for num, line in enumerate(file, 1):
-                new_lines = line.strip()
-                if not new_lines or line.strip():
-                    if not line or line.startswith("#"):
-                        continue
-                    if '=' not in line:
-                        raise ValueError(f"Invalid format at line{num}")
-
-                    key, value = line.split("=", 1)
-                    config[key] = value
-
+            lines = file.readlines()
     except FileNotFoundError:
-        print(f"Error: file '{filename}' not found")
-        sys.exit(1)
+        raise ConfigLoadError(f"Error: file '{filename}' not found")
+    except PermissionError:
+        raise ConfigLoadError(f"{filename} can't be opened: Permission denied")
     except OSError as error:
-        print(f"Error reading file: {error}")
-        sys.exit(1)
+        raise ConfigLoadError(f"Error reading file: {error}")
 
-    config_Validator(config)
+    config: dict[str, str] = {}
+    errors: list[str] = []
+    for num, line in enumerate(lines, 1):
+        new_line = line.strip()
+
+        if not new_line:
+            continue
+
+        if new_line.startswith("#"):
+            continue
+
+        if "=" not in new_line:
+            errors.append(f"Invalid format at line {num}")
+            continue
+
+        key, value = new_line.split("=", 1)
+        key = key.strip()
+        value = value.strip()
+
+        if not key:
+            errors.append(f"Line {num}: missing key before '=' ")
+            continue
+
+        if key in config:
+            errors.append("Key already exists")
+            continue
+            
+        config[key] = value
+
+    if errors:
+        raise ConfigLoadError(
+            f"Found {len(errors)} error(s) in '{filename}':\n" + "\n".join(errors)
+        )
+
     return config
 
 
+#converting value of the dict to its data type
+def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
+    new_config: dict[str, any]
+    errors: list[str]
+
+    for key, value in config.items():
+        if key in ["WIDTH", "HEIGHT", "SEED"]:
+            try:
+                new_config[key] = int(value)
+            except ValueError as exc:
+                errors.append(f"{exc}")
+
+        elif key == "PERFECT":
+            new_value = value.lower()
+            if new_value in ["True", "yes", "1"]:
+                new_config[key] = True
+            elif value in ["False", "no", "0"]:
+                new_config[key] = False
+            else:
+                errors.append(f"Invalid boolean for {key}: '{value}'."
+                              " Expected True/False.")
+
+        elif key in ["ENTRY", "EXIT"]:
+            try:
+                value1, value2 = value.split(",")
+                #tuple[int, int]
+                new_config[key] = (int(value1), int(value2))
+            except ValueError:
+                errors.append(f"Invalid coordinate for {key}: '{value}'."
+                              "Expected format 'x,y'.")
+        else:
+            new_config[key] = value
+
+    if errors:
+        raise ConfigLoadError(
+            "f"Found {len(errors)} conversion error(s):\n" + "\n".join(errors)"
+            )
+
+    return new_config
+
+    
 class validate_value(BaseModel):
     width: int = Field(ge=0, le=100)
     height: int = Field(ge=0, le=100)
