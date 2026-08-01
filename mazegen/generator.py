@@ -60,21 +60,22 @@ def load_config(filename: str) -> dict[str, str]:
         if key in config:
             errors.append("Key already exists")
             continue
-            
+
         config[key] = value
 
     if errors:
         raise ConfigLoadError(
-            f"Found {len(errors)} error(s) in '{filename}':\n" + "\n".join(errors)
+            f"Found {len(errors)}"
+            "error(s) in '{filename}':\n" + "\n".join(errors)
         )
 
     return config
 
 
-#converting value of the dict to its data type
+# converting value of the dict to its data type
 def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
-    new_config: dict[str, any]
-    errors: list[str]
+    new_config: dict[str, Any] = {}
+    errors: list[str] = []
 
     for key, value in config.items():
         if key in ["WIDTH", "HEIGHT", "SEED"]:
@@ -85,9 +86,9 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
 
         elif key == "PERFECT":
             new_value = value.lower()
-            if new_value in ["True", "yes", "1"]:
+            if new_value in ["true", "yes", "1"]:
                 new_config[key] = True
-            elif value in ["False", "no", "0"]:
+            elif value in ["false", "no", "0"]:
                 new_config[key] = False
             else:
                 errors.append(f"Invalid boolean for {key}: '{value}'."
@@ -96,7 +97,7 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
         elif key in ["ENTRY", "EXIT"]:
             try:
                 value1, value2 = value.split(",")
-                #tuple[int, int]
+                # tuple[int, int]
                 new_config[key] = (int(value1), int(value2))
             except ValueError:
                 errors.append(f"Invalid coordinate for {key}: '{value}'."
@@ -106,12 +107,12 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
 
     if errors:
         raise ConfigLoadError(
-            "f"Found {len(errors)} conversion error(s):\n" + "\n".join(errors)"
+            f"Found {len(errors)} conversion error(s):\n" + "\n".join(errors)
             )
 
     return new_config
 
-    
+
 class validate_value(BaseModel):
     width: int = Field(ge=0, le=100)
     height: int = Field(ge=0, le=100)
@@ -122,9 +123,9 @@ class validate_value(BaseModel):
 
     @model_validator(mode='after')
     def second_validation(self) -> 'validate_value':
-        if self.entry[0] >= self.height or self.entry[1] >= self.width:
+        if self.entry[0] >= self.width or self.entry[1] >= self.height:
             raise ValueError("Entry: x,y should be in the limits of the maze")
-        if self.exit_maze[0] >= self.height or self.exit_maze[1] >= self.width:
+        if self.exit_maze[0] >= self.width or self.exit_maze[1] >= self.height:
             raise ValueError("Exit: x,y should be in the limits of the maze")
         if self.entry[0] < 0 or self.entry[1] < 0:
             raise ValueError("Entry: can't take negative numbers")

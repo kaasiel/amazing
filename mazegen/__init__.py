@@ -1,5 +1,7 @@
-from .generator import Load_config, config_Validator, validate_value
+from .generator import validate_value, load_config, config_validator
+from .maze import get_maze_config, generate_maze, Cell
 
 __all__ = [
-    'Load_config', 'config_Validator', 'validate_value'
+    'validate_value', 'load_config', 'config_validator',
+    'get_maze_config', 'generate_maze', 'Cell'
 ]
