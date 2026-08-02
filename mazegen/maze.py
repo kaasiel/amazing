@@ -40,7 +40,12 @@ class Cell:
         self.visited = False
 
 
-def generate_maze(width: int, height: int) -> list[list[Cell]]:
+def generate_maze(
+        width: int, height: int, seed: int | None
+        ) -> list[list[Cell]]:
+
+    if seed is not None:
+        random.seed(seed)
     grid = [[Cell() for _ in range(width)] for _ in range(height)]
 
     stack = [(0, 0)]
