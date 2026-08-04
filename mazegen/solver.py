@@ -1,3 +1,8 @@
+from mazegen.maze import Cell
+
+moves: dict[str, tuple[int, int]] = {
+    "N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)
+    }
 
 def solve_maze(grid: list[list[Cell]], height: int, width: int) -> None:
     cell_to_explore: list[Cell] = []
