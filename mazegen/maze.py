@@ -6,7 +6,7 @@ import random
 
 opposites: dict[str, str] = {"N": "S", "S": "N", "E": "W", "W": "E"}
 moves: dict[str, tuple[int, int]] = {
-    "N": (-1, 0), "S": (1, 0), "E": (0, 1), "W": (0, -1)
+    "N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)
     }
 
 
@@ -35,40 +35,127 @@ def get_maze_config(filename: str) -> validate_value:
 
 
 class Cell:
-    def __init__(self) -> None:
-        self.walls = {"N": 1, "S": 1, "E": 1, "O": 1}
+    def __init__(self, x: int, y: int) -> None:
+        self.x = x
+        self.y = y
+        self.walls = {"N": True,
+                      "S": True,
+                      "E": True,
+                      "W": True}
         self.visited = False
+        self.blocked = False
 
 
-def generate_maze(
-        width: int, height: int, seed: int | None
-        ) -> list[list[Cell]]:
+def generate_gid(width: int, height: int) -> list[list[Cell]]:
+    grid = [[Cell(x, y) for y in range(height)] for x in range(width)]
+    return grid
+
+
+def get_unvisited(
+        x: int, y: int, grid: list[list[Cell]],
+        width: int, height: int) -> list[tuple[str, Cell]]:
+
+    neighbors: list[tuple[str, Cell]] = []
+
+    for direction, (dx, dy) in moves.items():
+        nx, ny = x + dx, y + dy
+        if 0 <= nx < width and 0 <= ny < height:
+            neighbor = grid[nx][ny]
+            if not neighbor.visited and not neighbor.blocked:
+                neighbors.append((direction, neighbor))
+
+    return neighbors
+
+
+def remove_wall(
+        Current: Cell, direction: str, neighbor: Cell
+        ) -> None:
+    Current.walls[direction] = False
+    neighbor.walls[opposites[direction]] = False
+
+
+def dfs_maze(
+        grid: list[list[Cell]], width: int, height: int,
+        seed: int | None) -> None:
 
     if seed is not None:
         random.seed(seed)
-    grid = [[Cell() for _ in range(width)] for _ in range(height)]
-
-    stack = [(0, 0)]
-    grid[0][0].visited = True
+    stack: list[Cell] = []
+    start: Cell = grid[0][0]
+    start.visited = True
+    stack.append(start)
 
     while stack:
-        y, x = stack[-1]
-        neighbors = []
+        current = stack[-1]
+        neighbor_list = get_unvisited(
+            current.x, current.y, grid, width, height)
 
-        for direction, (dy, dx) in moves.items():
-            ny, nx = y + dy, x + dx
-            if (
-                0 <= ny < height
-                    and 0 <= nx < width and not grid[ny][nx].visited):
-                neighbors.append((direction, ny, nx))
-
-        if neighbors:
-            direction, ny, nx = random.choice(neighbors)
-            grid[y][x].walls[direction] = False
-            grid[ny][nx].walls[opposites[direction]] = False
-            grid[ny][nx].visited = True
-            stack.append((ny, nx))
+        if neighbor_list:
+            direction, neighbor = random.choice(neighbor_list)
+            remove_wall(current, direction, neighbor)
+            neighbor.visited = True
+            stack.append(neighbor)
         else:
             stack.pop()
+
+
+def is_open(grid: list[list[Cell]], x: int, y: int) -> bool:
+    for i in range(3):
+        for j in range(3):
+            cx, cy = x + i, y + j
+            cell = grid[cx][cy]
+
+            if i < 2 and cell.walls["E"]:
+                return False
+
+            if j < 2 and cell.walls["S"]:
+                return False
+    return True
+
+
+def verify_3x3(grid: list[list[Cell]], width: int, height: int) -> bool:
+
+    for x in range(width - 2):
+        for y in range(height - 2):
+            if is_open(grid, x, y):
+                return True
+    return False
+
+
+def unperfect_the_maze(
+        grid: list[list[Cell]], width: int, height: int) -> None:
+    ratio: float = 0.1
+    for x in range(width):
+        for y in range(height):
+            cell = grid[x][y]
+            for direction, (dx, dy) in moves.items():
+                if not cell.walls[direction]:
+                    continue
+                if random.random() >= ratio:
+                    continue
+
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < width and 0 <= ny < height):
+                    continue
+
+                neighbor = grid[nx][ny]
+                remove_wall(cell, direction, neighbor)
+
+                if verify_3x3(grid, width, height):
+                    cell.walls[direction] = True
+                    neighbor.walls[opposites[direction]] = True
+
+
+def generate_maze(
+        width: int, height: int,
+        perfect: bool = True,
+        seed: int | None = None) -> list[list[Cell]]:
+    from .pattern import apply_pattern
+    grid = generate_gid(width, height)
+    apply_pattern(grid, width, height)
+    dfs_maze(grid, width, height, seed)
+
+    if not perfect:
+        unperfect_the_maze(grid, width, height)
 
     return grid
