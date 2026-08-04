@@ -1,7 +1,7 @@
-from display.temporaryPrint import print_maze
+from display.temporaryPrint import animate_maze
 import sys
 from sys import argv
-from mazegen import get_maze_config, generate_maze
+from mazegen import get_maze_config
 
 
 def main() -> None:
@@ -10,8 +10,8 @@ def main() -> None:
         sys.exit(1)
 
     values = get_maze_config(argv[1])
-    grid = generate_maze(values.width, values.height)
-    print_maze(grid, values.entry, values.exit_maze)
+    # grid = generate_maze(values.width, values.height, True, 42)
+    animate_maze(values.width, values.height, values.entry, values.exit_maze)
 
 
 if __name__ == "__main__":

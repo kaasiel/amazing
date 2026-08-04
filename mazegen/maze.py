@@ -2,7 +2,7 @@ import sys
 from .generator import load_config, ConfigLoadError, config_validator
 from .generator import convert_conifg, validate_value
 import random
-
+from typing import Generator
 
 opposites: dict[str, str] = {"N": "S", "S": "N", "E": "W", "W": "E"}
 moves: dict[str, tuple[int, int]] = {
@@ -46,7 +46,7 @@ class Cell:
         self.blocked = False
 
 
-def generate_gid(width: int, height: int) -> list[list[Cell]]:
+def generate_grid(width: int, height: int) -> list[list[Cell]]:
     grid = [[Cell(x, y) for y in range(height)] for x in range(width)]
     return grid
 
@@ -76,7 +76,7 @@ def remove_wall(
 
 def dfs_maze(
         grid: list[list[Cell]], width: int, height: int,
-        seed: int | None) -> None:
+        seed: int | None) -> Generator[None, None, None]:
 
     if seed is not None:
         random.seed(seed)
@@ -97,6 +97,8 @@ def dfs_maze(
             stack.append(neighbor)
         else:
             stack.pop()
+
+        yield
 
 
 def is_open(grid: list[list[Cell]], x: int, y: int) -> bool:
@@ -151,9 +153,10 @@ def generate_maze(
         perfect: bool = True,
         seed: int | None = None) -> list[list[Cell]]:
     from .pattern import apply_pattern
-    grid = generate_gid(width, height)
+    grid = generate_grid(width, height)
     apply_pattern(grid, width, height)
-    dfs_maze(grid, width, height, seed)
+    for _ in dfs_maze(grid, width, height, seed):
+        pass
 
     if not perfect:
         unperfect_the_maze(grid, width, height)

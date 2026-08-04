@@ -1,69 +1,65 @@
-# grid of size (WIDTH x HEIGHT)
+from mazegen import Cell
+from mazegen.maze import generate_grid, dfs_maze
+from mazegen.pattern import apply_pattern
+import time
+RESET = "\033[0m"
+BLOCK_COLOR = "\033[48;5;250m"
+WALL_COLOR = "\033[38;5;255m"
+ENTRY_COLOR = "\033[48;5;202m"
+EXIT_COLOR = "\033[48;5;21m"
+WALL = f"{WALL_COLOR}█{RESET}"
+PATH = " "
 
-class Cell:
-    def __init__(
-            self,
-            x,
-            y,
-            wall: list[int]
-    ) -> None:
-        self.x = x
-        self.y = y
-        self.wall: list[int] = [1, 1, 1, 1]
 
+def render_maze(
+        grid: list[list[Cell]], width: int, height: int,
+        entry: tuple[int, int], exit_pos: tuple[int, int]) -> str:
 
-#creating list of cells
-def generate_cells(height: int, width: int) -> list[Cell]:
-    cells: list[Cell] = []
+    cell_w = 2
+    out_h = height * 2 + 1
+    out_w = width * (cell_w + 1) + 1
 
-    for i in range(height):
-        for j in range(width):
-            cells.append(Cell(j, i, [1, 1, 1 ,1]))
-    return cells
+    canvas = [[WALL] * out_w for _ in range(out_h)]
 
-"""
-Each cell has 4 walls
-(top_wall, left_mid_wall, bottom_wall, right_mid_wall).
-"""
-def print_cells(cells: list[Cell],height: int, width: int) -> None:
-    top_row: str = ""
-    mid_row: str = ""
-    bottom_row: str = ""
+    for x in range(width):
+        for y in range(height):
+            cell = grid[x][y]
+            cy = y * 2 + 1
+            cx = x * (cell_w + 1) + 1
 
-    for cell in cells:
-        if cell.wall[0] == 1:
-            top_row += "+---"
-        else:
-            top_row += "+   "
-
-        if cell.wall[3] == 1:
-            mid_row += "|   "
-        else:
-            mid_row += "    "
-
-        if cell.x == (width - 1):
-            top_row += "+"
-            if cell.wall[1] == 1:
-                mid_row += "|"
+            if cell.blocked:
+                fill = f"{BLOCK_COLOR} {RESET}"
+            elif (x, y) == entry:
+                fill = f"{ENTRY_COLOR} {RESET}"
+            elif (x, y) == exit_pos:
+                fill = f"{EXIT_COLOR} {RESET}"
             else:
-                mid_row += " "
-            print(top_row)
-            print(mid_row)
+                fill = PATH
 
-            top_row = ""
-            mid_row = ""
-    for cell in cells[-width:]:
-        if cell.wall[2] == 1:
-            bottom_row += "+---"
-        else:
-            bottom_row += "+   "
-    bottom_row += "+"
-    print(bottom_row)
+            for i in range(cell_w):
+                canvas[cy][cx + i] = fill
+
+            if not cell.walls["E"]:
+                canvas[cy][cx + cell_w] = fill
+
+            if not cell.walls["S"]:
+                for i in range(cell_w):
+                    canvas[cy + 1][cx + i] = fill
+
+    return "\n".join("".join(row) for row in canvas)
 
 
+def animate_maze(
+        width: int, height: int, entry: tuple[int, int],
+        exit: tuple[int, int]):
+    delay: float = 0.03
+    grid = generate_grid(width, height)
+    apply_pattern(grid, width, height)
 
-# top/bottom walls (+---), left/right walls (|), and corners (+).
-if __name__ == "__main__":
-    cells = generate_cells(4, 4)
-    print()
-    print_cells(cells, 4, 4)
+    print("\033[2J", end="")
+    for _ in dfs_maze(grid, width, height, seed=None):
+        print("\033[2H", end="")
+        print(render_maze(grid, width, height, entry, exit))
+        time.sleep(delay)
+
+    return grid
