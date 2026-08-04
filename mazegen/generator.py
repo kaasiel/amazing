@@ -114,12 +114,13 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
 
 
 class validate_value(BaseModel):
-    width: int = Field(ge=0, le=100)
-    height: int = Field(ge=0, le=100)
+    width: int = Field(ge=6, le=100)
+    height: int = Field(ge=5, le=100)
     entry: tuple[int, int] = Field()
     exit_maze: tuple[int, int] = Field()
     output_file: str = Field(min_length=4, max_length=15)
     perfect: bool = Field(default=True)
+    seed: int | None = Field(ge=0, le=100, default=None)
 
     @model_validator(mode='after')
     def second_validation(self) -> 'validate_value':
