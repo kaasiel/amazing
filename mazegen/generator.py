@@ -66,7 +66,7 @@ def load_config(filename: str) -> dict[str, str]:
     if errors:
         raise ConfigLoadError(
             f"Found {len(errors)}"
-            "error(s) in '{filename}':\n" + "\n".join(errors)
+            f"error(s) in '{filename}':\n" + "\n".join(errors)
         )
 
     return config

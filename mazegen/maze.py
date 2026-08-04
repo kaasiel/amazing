@@ -30,7 +30,7 @@ def get_maze_config(filename: str) -> validate_value:
         print(error)
         sys.exit(1)
     except Exception as error:
-        print(f"Validayion error: {error}")
+        print(f"Validation error: {error}")
         sys.exit(1)
 
 
