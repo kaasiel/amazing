@@ -5,6 +5,8 @@ from mazegen import get_maze_config
 import os
 import random
 from display.hexadecimal_wall import convert_grid_to_hex
+from mazegen.solver import solve_maze
+
 
 def main() -> None:
     if len(argv) != 2:
@@ -21,6 +23,10 @@ def main() -> None:
     with open("output_maze.txt", "w") as file:
         for row in hexadecimal_maze:
             print("".join(row), file=file)
+    
+    path_of_maze = solve_maze(grid, values.height, values.width, values.entry, values.exit_maze)
+    path = "".join(path_of_maze)
+    print(path)
 
     while True:
         print("\n=== A-Maze-ing===")
