@@ -92,7 +92,7 @@ def render_maze(
 def animate_maze(
         width: int, height: int, entry: tuple[int, int],
         exit: tuple[int, int], seed: int | None, algo: str,
-        index: int = 0):
+        index: int = 0) -> list[list[Cell]]:
     delay: float = 0.03
     grid = generate_grid(width, height)
     apply_pattern(grid, width, height)
