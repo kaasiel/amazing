@@ -26,14 +26,20 @@ def main() -> None:
     
     path_of_maze = solve_maze(grid, values.height, values.width, values.entry, values.exit_maze)
     path = "".join(path_of_maze)
-    print(path)
+
+    with open("output_maze.txt", "a") as file:
+        entry = ",".join(str(value) for value in values.entry)
+        exit_maze = ",".join(str(value) for value in values.exit_maze)
+        file.write("\n" + entry + "\n")
+        file.write(exit_maze)
+        file.write(f"\n{path}")
 
     while True:
         print("\n=== A-Maze-ing===")
         print("1- Re-generate the maze")
         # print("2- Show/Hide path from entry to exit")
         print("2- Rotate maze colors")
-        print("4- Quit")
+        print("3- Quit")
 
         choice = input("Choice? (1-4):")
 
