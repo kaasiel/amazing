@@ -23,7 +23,3 @@ def convert_grid_to_hex(grid: list[list[Cell]]) -> list[str]:
         hex_lines.append(line)
 
     return hex_lines
-
-
-def output_file(hexadecimal: list[str]) -> None:
-    ...
