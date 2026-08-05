@@ -18,9 +18,14 @@ def solve_maze(grid: list[list[Cell]],
     end_x, end_y = exit_
     start_cell: Cell = grid[start_x][start_y]
     end_cell: Cell = grid[end_x][end_y]
+    start_x, start_y = entry
+    end_x, end_y = exit_
+    start_cell: Cell = grid[start_x][start_y]
+    end_cell: Cell = grid[end_x][end_y]
 
     start_cell.visited = True
     cell_to_explore.append(start_cell)
+    came_from[(start_cell.x, start_cell.y)] = None
     came_from[(start_cell.x, start_cell.y)] = None
 
     while cell_to_explore:
