@@ -4,7 +4,7 @@ from sys import argv
 from mazegen import get_maze_config
 import os
 import random
-
+from display.hexadecimal_wall import convert_grid_to_hex
 
 def main() -> None:
     if len(argv) != 2:
@@ -15,6 +15,12 @@ def main() -> None:
     grid = animate_maze(
         values.width, values.height, values.entry, values.exit_maze,
         values.seed, values.algo)
+
+    hexadecimal_maze = convert_grid_to_hex(grid)
+
+    with open("output_maze.txt", "w") as file:
+        for row in hexadecimal_maze:
+            print("".join(row), file=file)
 
     while True:
         print("\n=== A-Maze-ing===")
