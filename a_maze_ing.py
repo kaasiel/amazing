@@ -1,7 +1,9 @@
-from display.temporaryPrint import animate_maze
+from display.ascii_renderer import animate_maze, render_maze
 import sys
 from sys import argv
 from mazegen import get_maze_config
+import os
+import random
 
 
 def main() -> None:
@@ -10,8 +12,33 @@ def main() -> None:
         sys.exit(1)
 
     values = get_maze_config(argv[1])
-    # grid = generate_maze(values.width, values.height, True, 42)
-    animate_maze(values.width, values.height, values.entry, values.exit_maze)
+    grid = animate_maze(
+        values.width, values.height, values.entry, values.exit_maze,
+        values.seed, values.algo)
+
+    while True:
+        print("\n=== A-Maze-ing===")
+        print("1- Re-generate the maze")
+        # print("2- Show/Hide path from entry to exit")
+        print("2- Rotate maze colors")
+        print("4- Quit")
+
+        choice = input("Choice? (1-4):")
+
+        if choice == "1":
+            animate_maze(
+                    values.width, values.height, values.entry,
+                    values.exit_maze,
+                    None, values.algo)
+        elif choice == "2":
+            color = random.randint(0, 4)
+            os.system("clear")
+            print(render_maze(grid, values.width,
+                              values.height, values.entry,
+                              values.exit_maze, color))
+        elif choice == "3":
+            os.system("clear")
+            break
 
 
 if __name__ == "__main__":

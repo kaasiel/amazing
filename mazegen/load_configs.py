@@ -23,6 +23,15 @@ def config_validator(config: dict[str, str]) -> None:
             raise ConfigLoadError(f"Error: Missing required key {key}")
 
 
+def verify_optional(config: dict[str, str]) -> dict[str, str]:
+    optional = ['SEED', 'ALGO']
+    bonuses: dict[str, str] = {}
+    for key in optional:
+        if key in config:
+            bonuses[key] = config[key]
+    return bonuses
+
+
 def load_config(filename: str) -> dict[str, str]:
     try:
         with open(filename, mode="r") as file:
@@ -121,6 +130,7 @@ class validate_value(BaseModel):
     output_file: str = Field(min_length=4, max_length=15)
     perfect: bool = Field(default=True)
     seed: int | None = Field(ge=0, le=100, default=None)
+    algo: str = Field(default="DFS")
 
     @model_validator(mode='after')
     def second_validation(self) -> 'validate_value':
@@ -136,4 +146,10 @@ class validate_value(BaseModel):
             raise ValueError(
                 "Exit and entry cannot be at the same coordinates"
                 )
+        if self.width < 7:
+            raise ValueError("Width too small, can not print 42 pattern!")
+        if self.height < 7:
+            raise ValueError("Height too small, can not print 42 pattern!")
+        if self.algo != "DFS" and self.algo != "PRIM":
+            raise ValueError("Wrong algorithm it's either DFS or PRIM!")
         return self

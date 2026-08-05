@@ -1,19 +1,27 @@
 from mazegen.maze import Cell
+from mazegen.maze import moves
 
-moves: dict[str, tuple[int, int]] = {
-    "N": (0, -1), "S": (0, 1), "E": (1, 0), "W": (-1, 0)
-    }
 
-def solve_maze(grid: list[list[Cell]], height: int, width: int) -> list[str]:
+def solve_maze(grid: list[list[Cell]],
+               height: int,
+               width: int,
+               entry: tuple[int, int],
+               exit_: tuple[int, int]) -> list[str]:
+    for row in grid:
+        for cell in row:
+            cell.visited = False
+
     cell_to_explore: list[Cell] = []
-    came_from: dict[tuple[int, int], Cell] = {}
+    came_from: dict[tuple[int, int], Cell | None] = {}
 
-    start_cell: Cell = grid[0][0]
-    end_cell: Cell = grid[height - 1][width - 1]
+    start_x, start_y = entry
+    end_x, end_y = exit_
+    start_cell: Cell = grid[start_x][start_y]
+    end_cell: Cell = grid[end_x][end_y]
 
     start_cell.visited = True
     cell_to_explore.append(start_cell)
-    came_from[start_cell] = None
+    came_from[(start_cell.x, start_cell.y)] = None
 
     while cell_to_explore:
         current = cell_to_explore.pop(0)
@@ -28,18 +36,18 @@ def solve_maze(grid: list[list[Cell]], height: int, width: int) -> list[str]:
             neighbor_y = current.y + dy
             if 0 <= neighbor_x < width and 0 <= neighbor_y < height:
                 neighbor = grid[neighbor_x][neighbor_y]
-                if neighbor.visited == True:
+                if neighbor.visited:
                     continue
                 neighbor.visited = True
                 came_from[(neighbor_x, neighbor_y)] = current
                 cell_to_explore.append(neighbor)
 
     path: list[Cell] = []
-    current == end_cell
+    current = end_cell
 
     while current is not None:
-            path.append(current)
-            current = came_from[(current.x, current.y)]
+        path.append(current)
+        current = came_from[(current.x, current.y)]
     path.reverse()
 
     offset_to_direction = {v: k for k, v in moves.items()}

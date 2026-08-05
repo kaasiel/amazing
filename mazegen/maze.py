@@ -1,6 +1,6 @@
 import sys
-from .generator import load_config, ConfigLoadError, config_validator
-from .generator import convert_conifg, validate_value
+from .load_configs import load_config, ConfigLoadError, config_validator
+from .load_configs import convert_conifg, validate_value
 import random
 from typing import Generator
 
@@ -23,6 +23,8 @@ def get_maze_config(filename: str) -> validate_value:
             exit_maze=config_to_use["EXIT"],
             output_file=config_to_use["OUTPUT_FILE"],
             perfect=config_to_use.get("PERFECT", True),
+            seed=config_to_use.get("SEED"),
+            algo=config_to_use.get("ALGO", "DFS")
         )
         return validated
 
@@ -148,17 +150,55 @@ def unperfect_the_maze(
                     neighbor.walls[opposites[direction]] = True
 
 
-def generate_maze(
-        width: int, height: int,
-        perfect: bool = True,
-        seed: int | None = None) -> list[list[Cell]]:
-    from .pattern import apply_pattern
-    grid = generate_grid(width, height)
-    apply_pattern(grid, width, height)
-    for _ in dfs_maze(grid, width, height, seed):
-        pass
+def prim_maze(
+        grid: list[list[Cell]], width: int, height: int,
+        seed: int | None = None) -> Generator[None, None, None]:
 
-    if not perfect:
-        unperfect_the_maze(grid, width, height)
+    if seed is not None:
+        random.seed(seed)
 
-    return grid
+    start = grid[0][0]
+    start.visited = True
+
+    frontier: list[tuple[Cell, str, Cell]] = []
+
+    def add_frontier(cell: Cell) -> None:
+        for direction, (dx, dy) in moves.items():
+            nx, ny = cell.x + dx, cell.y + dy
+            if 0 <= nx < width and 0 <= ny < height:
+                neighbor = grid[nx][ny]
+                if not neighbor.visited and not neighbor.blocked:
+                    frontier.append((cell, direction, neighbor))
+
+    add_frontier(start)
+
+    while frontier:
+        index = random.randrange(len(frontier))
+        cell, direction, neighbor = frontier.pop(index)
+
+        if not neighbor.visited:
+            remove_wall(cell, direction, neighbor)
+            neighbor.visited = True
+            add_frontier(neighbor)
+
+        yield
+
+
+# def generate_maze(
+#         algo: str,
+#         width: int, height: int,
+#         perfect: bool = True,
+#         seed: int | None = None) -> list[list[Cell]]:
+#     from .pattern import apply_pattern
+#     grid = generate_grid(width, height)
+#     apply_pattern(grid, width, height)
+#     if algo == "DFS":
+#         for _ in dfs_maze(grid, width, height, seed):
+#             pass
+#     else:
+#         for _ in prim_maze(grid, width, height, seed):
+#             pass
+#     if not perfect:
+#         unperfect_the_maze(grid, width, height)
+
+#     return grid
