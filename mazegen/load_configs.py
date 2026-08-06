@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+"""Load, validate, convert configuration from file.
+
+Reads a key=value configuration file, parse it into dictionary,
+converts values to their appropriate data types, validates the values against
+a Pydantic model. Raises ConfigLoadError for any missing keys, malformed lines,
+or values that fail validation.
+"""
 
 import sys
 from typing import Any
@@ -12,6 +19,7 @@ except ImportError as e:
 
 
 class ConfigLoadError(Exception):
+    """Raised when a configuration file fails to load or validate."""
     ...
 
 
@@ -27,7 +35,6 @@ def config_validator(config: dict[str, str]) -> None:
         ConfigLoadError: If config is missing mandatory keys.
     """
     mandatory = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
-    # SEED, #ALGO
     for key in mandatory:
         if key not in config:
             raise ConfigLoadError(f"Error: Missing required key {key}")
@@ -116,7 +123,7 @@ def load_config(filename: str) -> dict[str, str]:
     return config
 
 
-def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
+def convert_config(config: dict[str, str]) -> dict[str, Any]:
     """Convert values of configuration to their corresponding data type.
 
     Args:
@@ -169,6 +176,22 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
 
 
 class validate_value(BaseModel):
+    """Validate configuration values against their expected types and rules.
+    
+    Defines the expected configuration keys as fields, using the base
+    model's validation to check that each value matches its declared
+    type and constraints when the configuration is loaded.
+
+    Attributes:
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        entry: Entry coordinates  (x, y)
+        exit_maze: Exit coordinates (x, y)
+        output_file: Path where the hexadecimal wall representation the entry,
+        exit and the direction maze output is written.
+        seed: Random seed used to make maze generation reproducible.
+        algo: Name of the algorithm used to generate the maze.
+    """
     width: int = Field(ge=6, le=100)
     height: int = Field(ge=5, le=100)
     entry: tuple[int, int] = Field()
@@ -181,6 +204,18 @@ class validate_value(BaseModel):
 
     @model_validator(mode='after')
     def second_validation(self) -> 'validate_value':
+        """Validate attributes after the model is constructed.
+
+        Checks that entry and exit_maze coordinates are within grid bounds
+        (0 <= x < width, 0 <= y < height).
+        Checks that width and height are both greater than 7.
+
+        Returns:
+            The validated model instance.
+    
+        Raises:
+            ValueError: If any attribute fails its validation check.
+        """
         if self.entry[0] >= self.width or self.entry[1] >= self.height:
             raise ValueError("Entry: x,y should be in the limits of the maze")
         if self.exit_maze[0] >= self.width or self.exit_maze[1] >= self.height:
