@@ -1,3 +1,11 @@
+"""Grid-based maze generation and manipulation.
+
+Provides the MazeGenerator class, which builds mazes using randomized
+Prim's algorithm or randomized depth-first search (recursive
+backtracking), and can "unperfect" a generated maze by introducing
+loops while avoiding overly large open areas.
+"""
+
 import random
 from typing import Generator
 from collections import deque
@@ -31,6 +39,16 @@ class Cell:
 
 
 class MazeGenerator:
+    """Generates and manipulates grid-based mazes.
+
+    Builds a maze using either randomized Prim's algorithm or
+    randomized depth-first search (recursive backtracking); both are
+    implemented as generators so the maze can be built and animated
+    step by step. Also supports "unperfecting" a generated maze by
+    randomly removing extra walls to introduce loops, while avoiding
+    overly large open areas.
+    """
+
     def __init__(self) -> None:
         pass
 
@@ -52,7 +70,8 @@ class MazeGenerator:
             self,
             x: int, y: int, grid: list[list[Cell]],
             width: int, height: int) -> list[tuple[str, Cell]]:
-        """
+        """Finds all unvisited neighboring cells of the cell at (x, y).
+
         Args:
             x: Row coordinate of the cell.
             y: Column coordinate of the cell.
@@ -61,7 +80,9 @@ class MazeGenerator:
             height: The number of rows in the grid.
 
         Returns:
-
+            A list of (direction, cell) pairs, one for each neighboring
+            cell that has not yet been visited and lies within the grid
+            bounds.
         """
 
         neighbors: list[tuple[str, Cell]] = []
@@ -77,27 +98,35 @@ class MazeGenerator:
 
     def remove_wall(
             self, Current: Cell, direction: str, neighbor: Cell) -> None:
-        """
+        """Removes the wall between two adjacent cells on both sides.
+
         Args:
-            Current:
-            Direction:
-            Neighbor:
+            Current: The current cell.
+            direction: The direction from Current to neighbor (e.g. "N",
+                "S", "E", "W").
+            neighbor: The cell adjacent to Current in the given direction.
         """
+
         Current.walls[direction] = False
         neighbor.walls[OPPOSITES[direction]] = False
 
     def dfs_maze(
             self, grid: list[list[Cell]], width: int, height: int,
             seed: int | None) -> Generator[None, None, None]:
-        """
+        """Generates a maze using randomized depth-first search (DFS),
+        removing walls as it visits each cell.
+        Yields after each step so the generation can be animated.
+
         Args:
             grid: A 2D grid of Cell objects.
             width: The number of columns in the grid.
             height: The number of rows in the grid.
-            seed:
-        Returns:
+            seed: Optional seed for reproducible generation.
 
+        Yields:
+            None after each step of the algorithm.
         """
+
         if seed is not None:
             random.seed(seed)
         stack: list[Cell] = []
@@ -121,15 +150,19 @@ class MazeGenerator:
             yield
 
     def is_open(self, grid: list[list[Cell]], x: int, y: int) -> bool:
-        """
+        """Checks whether the 3x3 block of cells starting at (x, y) has
+        no internal walls between them, forming a single open area.
+
         Args:
             grid: A 2D grid of Cell objects.
             x: Row coordinate of the cell.
             y: Column coordinate of the cell.
 
         Returns:
-
+            True if all cells in the 3x3 block are mutually connected
+            (no walls between them), False otherwise.
         """
+
         for i in range(3):
             for j in range(3):
                 cx, cy = x + i, y + j
@@ -144,15 +177,18 @@ class MazeGenerator:
 
     def verify_3x3(
             self, grid: list[list[Cell]], width: int, height: int) -> bool:
-        """
+        """Checks whether the grid contains any fully open 3x3 area.
+
         Args:
             grid: A 2D grid of Cell objects.
             width: The number of columns in the grid.
             height: The number of rows in the grid.
 
         Returns:
-
+            True if a 3x3 open area exists anywhere in the grid, False
+            otherwise.
         """
+
         for x in range(width - 2):
             for y in range(height - 2):
                 if self.is_open(grid, x, y):
@@ -161,12 +197,17 @@ class MazeGenerator:
 
     def unperfect_the_maze(
             self, grid: list[list[Cell]], width: int, height: int) -> None:
-        """
+        """Randomly removes some walls from a perfect maze to introduce
+        loops, turning it into an imperfect maze. Each wall has
+        a small chance of being removed, unless doing so would create a
+        fully open 3x3 area, in which case the wall is restored.
+
         Args:
             grid: A 2D grid of Cell objects.
             width: The number of columns in the grid.
             height: The number of rows in the grid.
         """
+
         ratio: float = 0.1
         for x in range(width):
             for y in range(height):
@@ -191,14 +232,26 @@ class MazeGenerator:
     def prim_maze(
             self, grid: list[list[Cell]], width: int, height: int,
             seed: int | None = None) -> Generator[None, None, None]:
-        """
+        """Generate a maze in-place using randomized Prim's algorithm.
+
+        This is a generator so that each step of the algorithm can be
+        yielded individually, rather than computing the entire maze
+        before returning.
+
         Args:
             grid: A 2D grid of Cell objects.
             width: The number of columns in the grid.
             height: The number of rows in the grid.
+            seed: Optional seed for the random number generator, to make
+                maze generation reproducible. If None, generation is
+                non-deterministic.
 
-        Returns:
+        Yields:
+            None after each step of the algorithm (e.g. each time a wall
+            is removed), allowing the caller to observe the maze being
+            built incrementally.
         """
+
         if seed is not None:
             random.seed(seed)
 
