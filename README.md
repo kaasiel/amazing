@@ -73,12 +73,12 @@ Once the maze is generated and solved, an `output_maze.txt` file is written cont
 
 ## Resources
 
-- [Wikipedia — Maze generation algorithm](https://en.wikipedia.org/wiki/Maze_generation_algorithm) — overview of DFS-based ("recursive backtracker") and Prim's-algorithm-based maze generation.
+- [Codeacademy — Depth-First Search (DFS) Algorithm Explained](https://www.codecademy.com/article/depth-first-search-dfs-algorithm) — overview of DFS-based ("recursive backtracker") and Prim's-algorithm-based maze generation.
 - [Red Blob Games — Maze Generation](https://www.redblobgames.com/) — visual, interactive explanations of maze algorithms.
-- [Wikipedia — Prim's algorithm](https://en.wikipedia.org/wiki/Prim%27s_algorithm) — the original minimum-spanning-tree algorithm this project's generator is adapted from.
-- [Wikipedia — Breadth-first search](https://en.wikipedia.org/wiki/Breadth-first_search) — reference for the shortest-path solver.
+- [freeCodeCamp — Prim's algorithm](https://www.freecodecamp.org/news/prims-algorithm-explained-with-pseudocode/) — the original minimum-spanning-tree algorithm this project's generator is adapted from.
+- [Programiz — Breadth-first search](https://www.programiz.com/dsa/graph-bfs) — reference for the shortest-path solver.
 - [Pydantic documentation](https://docs.pydantic.dev/) — used for configuration validation.
-- [ANSI escape code reference](https://en.wikipedia.org/wiki/ANSI_escape_code) — used for the terminal colors and cursor control behind the animation.
+- [ANSI escape code reference](https://www.dev-toolbox.tech/tools/ansi-color-reference) — used for the terminal colors and cursor control behind the animation.
 
 ### AI usage
 
