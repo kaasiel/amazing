@@ -10,6 +10,22 @@ generated = MazeGenerator()
 def path_cells_from_directions(
         entry: tuple[int, int], directions: list[str]
         ) -> list[tuple[int, int]]:
+    """Compute the sequence of grid cells visited along a path.
+
+    Starting from the entry point, applies each direction in order to
+    derive the coordinates of every cell traversed.
+
+    Args:
+        entry: The (x, y) coordinates of the path's starting cell.
+        directions: A sequence of directions describing the path
+            taken from the entry point.
+
+    Returns:
+        A list of (x, y) coordinates, one for each cell visited,
+        starting with entry and including every cell reached after
+        applying each direction.
+    """
+
     x, y = entry
     cells: list[tuple[int, int]] = [(x, y)]
     for d in directions:
@@ -69,6 +85,23 @@ def render_maze(
         entry: tuple[int, int], exit_pos: tuple[int, int],
         index: int = 0,
         path: list[tuple[int, int]] | None = None) -> str:
+    """Render the maze grid as a string.
+
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        entry: The (x, y) coordinates of the maze's entry point.
+        exit_pos: The (x, y) coordinates of the maze's exit point.
+        index: Optional index of the current generation step, for
+            rendering intermediate states during animation. Defaults
+            to 0.
+        path: Optional list of (x, y) coordinates to highlight as a
+            solved path. If None, no path is highlighted.
+
+    Returns:
+        A string representation of the rendered maze.
+    """
 
     pal = PALETTES[index % len(PALETTES)]
     WALL = f"{pal['wall']}█{RESET}"
@@ -107,9 +140,6 @@ def render_maze(
             if not cell.walls["S"]:
                 for i in range(cell_w):
                     canvas[cy + 1][cx + i] = fill
-
-    # Color the passages the path actually walks through, so consecutive
-    # path cells look visually connected rather than just individually lit.
     if path:
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
             dx, dy = x2 - x1, y2 - y1
@@ -133,6 +163,21 @@ def animate_path(
         entry: tuple[int, int], exit_pos: tuple[int, int],
         path: list[tuple[int, int]],
         index: int = 0, delay: float = 0.05) -> None:
+    """Animate a solved path being traced through the maze in the
+    terminal, revealing one more cell of the path on each frame.
+
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        entry: The (x, y) coordinates of the maze's entry point.
+        exit_pos: The (x, y) coordinates of the maze's exit point.
+        path: The (x, y) coordinates of the solved path to animate.
+        index: Current generation step index, for rendering
+            intermediate states. Defaults to 0.
+        delay: Seconds to pause between animation frames. Defaults
+            to 0.05.
+    """
 
     print("\033[2J", end="")
     for i in range(1, len(path) + 1):
@@ -145,6 +190,15 @@ def animate_path(
 def entry_exit_handler(
         grid: list[list[Cell]],
         entry: tuple[int, int], exit: tuple[int, int]) -> None:
+    """Open the maze's entry and exit points by removing the
+    boundary walls at those cells.
+
+    Args:
+        grid: A 2D grid of Cell objects.
+        entry: The (x, y) coordinates of the maze's entry point.
+        exit: The (x, y) coordinates of the maze's exit point.
+    """
+
     e_x, e_y = entry
     o_x, o_y = exit
 
@@ -158,6 +212,25 @@ def animate_maze(
         width: int, height: int, entry: tuple[int, int],
         exit: tuple[int, int], seed: int | None, algo: str,
         index: int = 0) -> list[list[Cell]]:
+    """Generate a maze step by step, animating each step in the
+    terminal as it's built.
+
+    Args:
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        entry: The (x, y) coordinates of the maze's entry point.
+        exit: The (x, y) coordinates of the maze's exit point.
+        seed: Optional seed for the random number generator, to make
+            maze generation reproducible. If None, generation is
+            non-deterministic.
+        algo: The generation algorithm to use (e.g. "prim" or "dfs").
+        index: Starting index for the animation frame counter.
+            Defaults to 0.
+
+    Returns:
+        The fully generated 2D grid of Cell objects.
+    """
+
     delay: float = 0.03
     grid = generated.generate_grid(width, height)
     apply_pattern(grid, width, height)

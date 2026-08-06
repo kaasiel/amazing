@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Load, validate, convert configuration from file.
 
 Reads a key=value configuration file, parse it into dictionary,

@@ -5,8 +5,8 @@ from mazegen import MOVES
 
 
 RESET = "\033[0m"
-COLOR_PATH = "\033[93m"    # yellow  - cells the path crosses
-COLOR_ENTRY = "\033[92m"   # green   - starting cell
+COLOR_PATH = "\033[93m"
+COLOR_ENTRY = "\033[92m"
 COLOR_EXIT = "\033[91m"
 
 
@@ -61,6 +61,22 @@ def convert_grid_to_hex(
 def path_cells_from_directions(
         entry: tuple[int, int], directions: list[str]
         ) -> list[tuple[int, int]]:
+    """Compute the sequence of grid cells visited along a path.
+
+    Starting from the entry point, applies each direction in order to
+    derive the coordinates of every cell traversed.
+
+    Args:
+        entry: The (x, y) coordinates of the path's starting cell.
+        directions: A sequence of directions describing the path
+            taken from the entry point.
+
+    Returns:
+        A list of (x, y) coordinates, one for each cell visited,
+        starting with entry and including every cell reached after
+        applying each direction.
+    """
+
     x, y = entry
     cells: list[tuple[int, int]] = [(x, y)]
     for d in directions:
@@ -76,7 +92,20 @@ def render_path(
         height: int,
         entry: tuple[int, int],
         directions: list[str]) -> None:
+    """Print the maze grid, highlighting the cells along a given path.
 
+    Each cell is printed as a hexadecimal digit representing its
+    walls. Cells that lie on the path (derived from the entry point
+    and a sequence of directions) are printed in color.
+
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        entry: The (x, y) coordinates of the path's starting cell.
+        directions: A sequence of directions describing the path
+            taken from the entry point.
+    """
     path_set = set(path_cells_from_directions(entry, directions))
 
     for y in range(height):
