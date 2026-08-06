@@ -44,6 +44,7 @@ def verify_optional(config: dict[str, str]) -> dict[str, str]:
     """Validate optional configuration.
 
     Checks that all optional mandatory keys are present in the configuration.
+
     Args:
         config: A dict of configuration keys to their values.
 
@@ -237,51 +238,19 @@ class Validate_value(BaseModel):
         return self
 
 
-def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
-    new_config: dict[str, Any] = {}
-    errors: list[str] = []
-
-    for key, value in config.items():
-        if key in ["WIDTH", "HEIGHT", "SEED"]:
-            try:
-                new_config[key] = int(value)
-            except ValueError as exc:
-                errors.append(f"{exc}")
-
-        elif key == "PERFECT":
-            new_value = value.lower()
-            if new_value in ["true", "yes", "1",]:
-                new_config[key] = True
-            elif new_value in ["false", "no", "0"]:
-                new_config[key] = False
-            else:
-                errors.append(f"Invalid boolean for {key}: '{value}'."
-                              " Expected True/False.")
-
-        elif key in ["ENTRY", "EXIT"]:
-            try:
-                value1, value2 = value.split(",")
-                # tuple[int, int]
-                new_config[key] = (int(value1), int(value2))
-            except ValueError:
-                errors.append(f"Invalid coordinate for {key}: '{value}'."
-                              "Expected format 'x,y'.")
-        else:
-            new_config[key] = value
-
-    if errors:
-        raise ConfigLoadError(
-            f"Found {len(errors)} conversion error(s):\n" + "\n".join(errors)
-            )
-
-    return new_config
-
-
 def get_maze_config(filename: str) -> Validate_value:
+    """Load, validate and convert maze configuration from a file.
+
+    Args:
+        filename: Path to the configuration file to load.
+
+    Returns:
+        The validated configuration value.
+    """
     try:
         first_config = load_config(filename)
         config_validator(first_config)
-        config_to_use = convert_conifg(first_config)
+        config_to_use = convert_config(first_config)
 
         validated = Validate_value(
             width=config_to_use["WIDTH"],
