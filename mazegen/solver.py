@@ -1,7 +1,7 @@
 from collections import deque
 
 from mazegen import Cell
-from mazegen.maze import moves
+from mazegen import moves
 
 
 def solve_maze(grid: list[list[Cell]],

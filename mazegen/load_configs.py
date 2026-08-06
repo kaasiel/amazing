@@ -127,7 +127,8 @@ class validate_value(BaseModel):
     height: int = Field(ge=5, le=100)
     entry: tuple[int, int] = Field()
     exit_maze: tuple[int, int] = Field()
-    output_file: str = Field(min_length=4, max_length=15)
+    output_file: str = Field(default="output_maze.txt",
+                             min_length=4, max_length=15)
     perfect: bool = Field(default=True)
     seed: int | None = Field(ge=0, le=100, default=None)
     algo: str = Field(default="DFS")

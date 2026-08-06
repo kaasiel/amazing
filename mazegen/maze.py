@@ -1,6 +1,6 @@
 import sys
-from .load_configs import load_config, ConfigLoadError, config_validator
-from .load_configs import convert_conifg, validate_value
+from mazegen import load_config, ConfigLoadError, config_validator
+from mazegen import convert_conifg, validate_value
 import random
 from typing import Generator
 
@@ -182,23 +182,3 @@ def prim_maze(
             add_frontier(neighbor)
 
         yield
-
-
-# def generate_maze(
-#         algo: str,
-#         width: int, height: int,
-#         perfect: bool = True,
-#         seed: int | None = None) -> list[list[Cell]]:
-#     from .pattern import apply_pattern
-#     grid = generate_grid(width, height)
-#     apply_pattern(grid, width, height)
-#     if algo == "DFS":
-#         for _ in dfs_maze(grid, width, height, seed):
-#             pass
-#     else:
-#         for _ in prim_maze(grid, width, height, seed):
-#             pass
-#     if not perfect:
-#         unperfect_the_maze(grid, width, height)
-
-#     return grid
