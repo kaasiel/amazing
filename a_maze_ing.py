@@ -1,12 +1,12 @@
-from display.ascii_renderer import animate_maze, render_maze, animate_path
-from display.ascii_renderer import path_cells_from_directions
+from display import animate_maze, render_maze, animate_path
+from display import path_cells_from_directions
 import sys
 from sys import argv
 from mazegen import get_maze_config
 import os
 import random
 from display.hexadecimal_wall import convert_grid_to_hex
-from mazegen.solver import solve_maze
+from mazegen import solve_maze
 
 
 def main() -> None:
@@ -99,7 +99,7 @@ def main() -> None:
                 os.system("clear")
                 break
     except KeyboardInterrupt:
-        print("Operation aborted")
+        print("\nOperation aborted")
 
 
 if __name__ == "__main__":
