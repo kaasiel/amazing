@@ -4,7 +4,7 @@ Uses the global PATTERN_42 variable to determine which cells to
 mark as blocked.
 """
 
-from .maze import Cell
+from mazegen import Cell
 
 PATTERN_42 = [
     [1, 0, 1, 0, 1, 1, 1],

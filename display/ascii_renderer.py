@@ -1,8 +1,10 @@
 from mazegen import Cell
-from mazegen.maze import generate_grid, dfs_maze, prim_maze, moves
-from mazegen.pattern import apply_pattern
+from mazegen import MazeGenerator, MOVES
+from .pattern import apply_pattern
 import time
 import sys
+
+generated = MazeGenerator()
 
 
 def path_cells_from_directions(
@@ -11,7 +13,7 @@ def path_cells_from_directions(
     x, y = entry
     cells: list[tuple[int, int]] = [(x, y)]
     for d in directions:
-        dx, dy = moves[d]
+        dx, dy = MOVES[d]
         x, y = x + dx, y + dy
         cells.append((x, y))
     return cells
@@ -157,19 +159,19 @@ def animate_maze(
         exit: tuple[int, int], seed: int | None, algo: str,
         index: int = 0) -> list[list[Cell]]:
     delay: float = 0.03
-    grid = generate_grid(width, height)
+    grid = generated.generate_grid(width, height)
     apply_pattern(grid, width, height)
     try:
         entry_exit_handler(grid, entry, exit)
         if algo == "DFS":
             print("\033[2J", end="")
-            for _ in dfs_maze(grid, width, height, seed):
+            for _ in generated.dfs_maze(grid, width, height, seed):
                 print("\033[2H", end="")
                 print(render_maze(grid, width, height, entry, exit, index))
                 time.sleep(delay)
         else:
             print("\033[2J", end="")
-            for _ in prim_maze(grid, width, height, seed):
+            for _ in generated.prim_maze(grid, width, height, seed):
                 print("\033[2H", end="")
                 print(render_maze(grid, width, height, entry, exit, index))
                 time.sleep(delay)

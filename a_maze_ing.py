@@ -1,12 +1,11 @@
 from display import animate_maze, render_maze, animate_path
-from display import path_cells_from_directions
+from display import path_cells_from_directions, get_maze_config
 import sys
 from sys import argv
-from mazegen import get_maze_config
+from mazegen import MazeGenerator
 import os
 import random
 from display.hexadecimal_wall import convert_grid_to_hex
-from mazegen import solve_maze
 
 
 def main() -> None:
@@ -14,6 +13,7 @@ def main() -> None:
         print("Usage a_maze_ing.py <config.txt>")
         sys.exit(1)
 
+    to_use = MazeGenerator()
     values = get_maze_config(argv[1])
     grid = animate_maze(
         values.width, values.height, values.entry, values.exit_maze,
@@ -25,7 +25,7 @@ def main() -> None:
         for row in hexadecimal_maze:
             print("".join(row), file=file)
 
-    path_of_maze = solve_maze(
+    path_of_maze = to_use.solve_maze(
         grid, values.height, values.width, values.entry, values.exit_maze)
     path = "".join(path_of_maze)
 
@@ -63,7 +63,7 @@ def main() -> None:
                 show_path = not show_path
                 os.system("clear")
                 if show_path:
-                    direction = solve_maze(
+                    direction = to_use.solve_maze(
                         grid, values.height,
                         values.width, values.entry, values.exit_maze)
                     soluce = path_cells_from_directions(values.entry,

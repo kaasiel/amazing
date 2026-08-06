@@ -11,7 +11,7 @@ import sys
 from typing import Any
 
 try:
-    from pydantic import Field
+    from pydantic import Field, ValidationError
     from pydantic import BaseModel, model_validator
 except ImportError as e:
     print(e)
@@ -27,7 +27,7 @@ def config_validator(config: dict[str, str]) -> None:
     """Validate configuration.
 
     Checks that all mandatory keys are present in the configuration.
-    
+
     Args:
         config: A dict of configuration keys to their values.
 
@@ -42,7 +42,7 @@ def config_validator(config: dict[str, str]) -> None:
 
 def verify_optional(config: dict[str, str]) -> dict[str, str]:
     """Validate optional configuration.
-    
+
     Checks that all optional mandatory keys are present in the configuration.
     Args:
         config: A dict of configuration keys to their values.
@@ -60,7 +60,7 @@ def verify_optional(config: dict[str, str]) -> dict[str, str]:
 
 def load_config(filename: str) -> dict[str, str]:
     """Parse a configuration file into a dictionary of string key-value pairs.
-    
+
     Args:
         filename: Path to a .txt file containing configuration in key=value
     format, one pair per line.
@@ -177,7 +177,7 @@ def convert_config(config: dict[str, str]) -> dict[str, Any]:
 
 class Validate_value(BaseModel):
     """Validate configuration values against their expected types and rules.
-    
+
     Defines the expected configuration keys as fields, using the base
     model's validation to check that each value matches its declared
     type and constraints when the configuration is loaded.
@@ -212,7 +212,7 @@ class Validate_value(BaseModel):
 
         Returns:
             The validated model instance.
-    
+
         Raises:
             ValueError: If any attribute fails its validation check.
         """
@@ -235,3 +235,69 @@ class Validate_value(BaseModel):
         if self.algo != "DFS" and self.algo != "PRIM":
             raise ValueError("Wrong algorithm it's either DFS or PRIM!")
         return self
+
+
+def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
+    new_config: dict[str, Any] = {}
+    errors: list[str] = []
+
+    for key, value in config.items():
+        if key in ["WIDTH", "HEIGHT", "SEED"]:
+            try:
+                new_config[key] = int(value)
+            except ValueError as exc:
+                errors.append(f"{exc}")
+
+        elif key == "PERFECT":
+            new_value = value.lower()
+            if new_value in ["true", "yes", "1",]:
+                new_config[key] = True
+            elif new_value in ["false", "no", "0"]:
+                new_config[key] = False
+            else:
+                errors.append(f"Invalid boolean for {key}: '{value}'."
+                              " Expected True/False.")
+
+        elif key in ["ENTRY", "EXIT"]:
+            try:
+                value1, value2 = value.split(",")
+                # tuple[int, int]
+                new_config[key] = (int(value1), int(value2))
+            except ValueError:
+                errors.append(f"Invalid coordinate for {key}: '{value}'."
+                              "Expected format 'x,y'.")
+        else:
+            new_config[key] = value
+
+    if errors:
+        raise ConfigLoadError(
+            f"Found {len(errors)} conversion error(s):\n" + "\n".join(errors)
+            )
+
+    return new_config
+
+
+def get_maze_config(filename: str) -> Validate_value:
+    try:
+        first_config = load_config(filename)
+        config_validator(first_config)
+        config_to_use = convert_conifg(first_config)
+
+        validated = Validate_value(
+            width=config_to_use["WIDTH"],
+            height=config_to_use["HEIGHT"],
+            entry=config_to_use["ENTRY"],
+            exit_maze=config_to_use["EXIT"],
+            output_file=config_to_use["OUTPUT_FILE"],
+            perfect=config_to_use.get("PERFECT", True),
+            seed=config_to_use.get("SEED"),
+            algo=config_to_use.get("ALGO", "DFS")
+        )
+        return validated
+
+    except ConfigLoadError as error:
+        print(error)
+        sys.exit(1)
+    except ValidationError as error:
+        print(error.errors()[0]['msg'])
+        sys.exit(1)

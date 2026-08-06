@@ -1,7 +1,8 @@
 """Represent the maze into a hexadecimal wall."""
 
 from mazegen import Cell
-from mazegen.maze import moves
+from mazegen import MOVES
+
 
 RESET = "\033[0m"
 COLOR_PATH = "\033[93m"    # yellow  - cells the path crosses
@@ -11,7 +12,7 @@ COLOR_EXIT = "\033[91m"
 
 def hexadecimal_wall(cell: Cell) -> str:
     """OR each value with 1 and format the result as uppercase hexadecimal.
-    
+
     Args:
         cell: A cell object holding wall values.
 
@@ -34,7 +35,7 @@ def hexadecimal_wall(cell: Cell) -> str:
 def convert_grid_to_hex(
         grid: list[list[Cell]], width: int, height: int) -> list[str]:
     """Convert each cell's wall value in a grid to uppercase hexadecimal.
-    
+
     Iterates over each row and column in the grid, using height and width as
     bounds, and applies hexadecimal_wall() to each cell's wall value, and
     joins each row's results into a single string..
@@ -46,7 +47,7 @@ def convert_grid_to_hex(
 
     Returns:
         List of strings, one per row, where each string is theconcatenation
-        of the uppercase hex wall values for that row. 
+        of the uppercase hex wall values for that row.
     """
     hex_lines: list[str] = []
 
@@ -63,7 +64,7 @@ def path_cells_from_directions(
     x, y = entry
     cells: list[tuple[int, int]] = [(x, y)]
     for d in directions:
-        dx, dy = moves[d]
+        dx, dy = MOVES[d]
         x, y = x + dx, y + dy
         cells.append((x, y))
     return cells
