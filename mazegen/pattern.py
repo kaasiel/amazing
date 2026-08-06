@@ -1,3 +1,9 @@
+"""Draw a visible 42 in the maze.
+
+Uses the global PATTERN_42 variable to determine which cells to
+mark as blocked.
+"""
+
 from .maze import Cell
 
 PATTERN_42 = [
@@ -12,6 +18,16 @@ PATTERN_42 = [
 def apply_pattern(
         grid: list[list[Cell]], width: int, height: int
         ) -> None:
+    """Apply pattern 42 to the maze's visual representation.
+
+    Uses the global PATTERN_42 constant — a grid of 0s and 1s — to
+    determine which cells to mark. Modifies grid in place.
+
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+    """
     pattern_h = len(PATTERN_42)
     pattern_w = len(PATTERN_42[0])
 

@@ -1,8 +1,9 @@
 import sys
 from mazegen import load_config, ConfigLoadError, config_validator
-from mazegen import convert_conifg, validate_value
+from mazegen import convert_config, Validate_value
 import random
 from typing import Generator
+
 
 opposites: dict[str, str] = {"N": "S", "S": "N", "E": "W", "W": "E"}
 moves: dict[str, tuple[int, int]] = {
@@ -10,13 +11,31 @@ moves: dict[str, tuple[int, int]] = {
     }
 
 
-def get_maze_config(filename: str) -> validate_value:
+def get_maze_config(filename: str) -> Validate_value:
+    """Get the config needed to generate the maze.
+
+    Load, validate and convert the config values. 
+
+    Args:
+        filename: Path to a .txt file containing configuration in
+        key=value format, one pair per line.
+        
+    Returns:
+        A validated Validate_value instance containing the 
+        loaded config. 
+
+    Raises:
+        ConfigLoadError: If the file can't be loaded or contains invalid
+            key=value formatting.
+        ValidationError: If a configuration value fails model validation.
+    """
+
     try:
         first_config = load_config(filename)
         config_validator(first_config)
-        config_to_use = convert_conifg(first_config)
+        config_to_use = convert_config(first_config)
 
-        validated = validate_value(
+        validated = Validate_value(
             width=config_to_use["WIDTH"],
             height=config_to_use["HEIGHT"],
             entry=config_to_use["ENTRY"],
@@ -37,6 +56,17 @@ def get_maze_config(filename: str) -> validate_value:
 
 
 class Cell:
+    """A single cell in the maze grid, tracking its position and state.
+
+    Attributes:
+        x: Row coordinate of the cell.
+        y: Column coordinate of the cell.
+        walls: Dict mapping each direction ("N", "S", "E", "W") to a bool,
+            True if a wall is present on that side.
+        visited: True if the cell has been visited, False otherwise.
+        blocked: True if the cell is blocked, False otherwise.
+    """
+
     def __init__(self, x: int, y: int) -> None:
         self.x = x
         self.y = y
@@ -49,6 +79,15 @@ class Cell:
 
 
 def generate_grid(width: int, height: int) -> list[list[Cell]]:
+    """Generate a width x height grid of cells.
+
+    Args:
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+
+    Returns:
+           A 2D grid of Cell objects, with height rows and width columns.
+    """
     grid = [[Cell(x, y) for y in range(height)] for x in range(width)]
     return grid
 
@@ -56,7 +95,17 @@ def generate_grid(width: int, height: int) -> list[list[Cell]]:
 def get_unvisited(
         x: int, y: int, grid: list[list[Cell]],
         width: int, height: int) -> list[tuple[str, Cell]]:
+    """
+    Args:
+        x: Row coordinate of the cell.
+        y: Column coordinate of the cell.
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
 
+    Returns:
+
+    """
     neighbors: list[tuple[str, Cell]] = []
 
     for direction, (dx, dy) in moves.items():
@@ -72,6 +121,12 @@ def get_unvisited(
 def remove_wall(
         Current: Cell, direction: str, neighbor: Cell
         ) -> None:
+    """ 
+    Args:
+        Current:
+        Direction:
+        Neighbor:
+    """
     Current.walls[direction] = False
     neighbor.walls[opposites[direction]] = False
 
@@ -79,7 +134,16 @@ def remove_wall(
 def dfs_maze(
         grid: list[list[Cell]], width: int, height: int,
         seed: int | None) -> Generator[None, None, None]:
+    """
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        seed:
+    
+    Returns:
 
+    """
     if seed is not None:
         random.seed(seed)
     stack: list[Cell] = []
@@ -104,6 +168,15 @@ def dfs_maze(
 
 
 def is_open(grid: list[list[Cell]], x: int, y: int) -> bool:
+    """
+    Args:
+        grid: A 2D grid of Cell objects.
+        x: Row coordinate of the cell.
+        y: Column coordinate of the cell.
+
+    Returns:
+
+    """
     for i in range(3):
         for j in range(3):
             cx, cy = x + i, y + j
@@ -118,7 +191,15 @@ def is_open(grid: list[list[Cell]], x: int, y: int) -> bool:
 
 
 def verify_3x3(grid: list[list[Cell]], width: int, height: int) -> bool:
+    """
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
 
+    Returns:
+
+    """
     for x in range(width - 2):
         for y in range(height - 2):
             if is_open(grid, x, y):
@@ -128,6 +209,12 @@ def verify_3x3(grid: list[list[Cell]], width: int, height: int) -> bool:
 
 def unperfect_the_maze(
         grid: list[list[Cell]], width: int, height: int) -> None:
+    """
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+    """
     ratio: float = 0.1
     for x in range(width):
         for y in range(height):
@@ -153,7 +240,15 @@ def unperfect_the_maze(
 def prim_maze(
         grid: list[list[Cell]], width: int, height: int,
         seed: int | None = None) -> Generator[None, None, None]:
-
+    """
+    Args:
+        grid: A 2D grid of Cell objects.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+        
+    Returns:
+    
+    """
     if seed is not None:
         random.seed(seed)
 

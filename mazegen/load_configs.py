@@ -175,7 +175,7 @@ def convert_config(config: dict[str, str]) -> dict[str, Any]:
     return new_config
 
 
-class validate_value(BaseModel):
+class Validate_value(BaseModel):
     """Validate configuration values against their expected types and rules.
     
     Defines the expected configuration keys as fields, using the base
@@ -203,7 +203,7 @@ class validate_value(BaseModel):
     algo: str = Field(default="DFS")
 
     @model_validator(mode='after')
-    def second_validation(self) -> 'validate_value':
+    def second_validation(self) -> 'Validate_value':
         """Validate attributes after the model is constructed.
 
         Checks that entry and exit_maze coordinates are within grid bounds
