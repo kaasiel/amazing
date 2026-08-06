@@ -1,4 +1,6 @@
-from mazegen.maze import Cell
+from collections import deque
+
+from mazegen import Cell
 from mazegen.maze import moves
 
 
@@ -12,7 +14,7 @@ def solve_maze(grid: list[list[Cell]],
         for cell in row:
             cell.visited = False
 
-    cell_to_explore: list[Cell] = []
+    cell_to_explore: deque[Cell] = deque()
     came_from: dict[tuple[int, int], Cell | None] = {}
 
     start_x, start_y = entry
@@ -26,7 +28,7 @@ def solve_maze(grid: list[list[Cell]],
     came_from[(start_cell.x, start_cell.y)] = None
 
     while cell_to_explore:
-        current = cell_to_explore.pop(0)
+        current = cell_to_explore.popleft()
         if current == end_cell:
             break
 
@@ -46,6 +48,9 @@ def solve_maze(grid: list[list[Cell]],
                 neighbor.visited = True
                 came_from[(neighbor_x, neighbor_y)] = current
                 cell_to_explore.append(neighbor)
+
+    if not end_cell.visited:
+        return []  # exit is unreachable from entry, no path exists
 
     path: list[Cell] = []
     current = end_cell

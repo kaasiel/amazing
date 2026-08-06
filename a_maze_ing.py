@@ -18,13 +18,14 @@ def main() -> None:
         values.width, values.height, values.entry, values.exit_maze,
         values.seed, values.algo)
 
-    hexadecimal_maze = convert_grid_to_hex(grid)
+    hexadecimal_maze = convert_grid_to_hex(grid, values.width, values.height)
 
     with open("output_maze.txt", "w") as file:
         for row in hexadecimal_maze:
             print("".join(row), file=file)
-    
-    path_of_maze = solve_maze(grid, values.height, values.width, values.entry, values.exit_maze)
+
+    path_of_maze = solve_maze(
+        grid, values.height, values.width, values.entry, values.exit_maze)
     path = "".join(path_of_maze)
 
     with open("output_maze.txt", "a") as file:
