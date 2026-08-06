@@ -1,7 +1,21 @@
 from mazegen import Cell
-from mazegen.maze import generate_grid, dfs_maze, prim_maze
+from mazegen.maze import generate_grid, dfs_maze, prim_maze, moves
 from mazegen.pattern import apply_pattern
 import time
+import sys
+
+
+def path_cells_from_directions(
+        entry: tuple[int, int], directions: list[str]
+        ) -> list[tuple[int, int]]:
+    x, y = entry
+    cells: list[tuple[int, int]] = [(x, y)]
+    for d in directions:
+        dx, dy = moves[d]
+        x, y = x + dx, y + dy
+        cells.append((x, y))
+    return cells
+
 
 RESET = "\033[0m"
 PALETTES = [
@@ -51,13 +65,17 @@ PALETTES = [
 def render_maze(
         grid: list[list[Cell]], width: int, height: int,
         entry: tuple[int, int], exit_pos: tuple[int, int],
-        index: int = 0) -> str:
+        index: int = 0,
+        path: list[tuple[int, int]] | None = None) -> str:
 
     pal = PALETTES[index % len(PALETTES)]
     WALL = f"{pal['wall']}█{RESET}"
+    PATH_FILL = f"{pal['path']}█{RESET}"
     cell_w = 2
     out_h = height * 2 + 1
     out_w = width * (cell_w + 1) + 1
+
+    path_set = set(path) if path else set()
 
     canvas = [[WALL] * out_w for _ in range(out_h)]
 
@@ -73,6 +91,8 @@ def render_maze(
                 fill = f"{pal['entry']}█{RESET}"
             elif (x, y) == exit_pos:
                 fill = f"{pal['exit']}█{RESET}"
+            elif (x, y) in path_set:
+                fill = PATH_FILL
             else:
                 fill = " "
 
@@ -86,7 +106,50 @@ def render_maze(
                 for i in range(cell_w):
                     canvas[cy + 1][cx + i] = fill
 
+    # Color the passages the path actually walks through, so consecutive
+    # path cells look visually connected rather than just individually lit.
+    if path:
+        for (x1, y1), (x2, y2) in zip(path, path[1:]):
+            dx, dy = x2 - x1, y2 - y1
+            if dx == 1 or dx == -1:
+                left_x = min(x1, x2)
+                cy = y1 * 2 + 1
+                cx = left_x * (cell_w + 1) + 1
+                canvas[cy][cx + cell_w] = PATH_FILL
+            elif dy == 1 or dy == -1:
+                top_y = min(y1, y2)
+                cy = top_y * 2 + 1
+                cx = x1 * (cell_w + 1) + 1
+                for i in range(cell_w):
+                    canvas[cy + 1][cx + i] = PATH_FILL
+
     return "\n".join("".join(row) for row in canvas)
+
+
+def animate_path(
+        grid: list[list[Cell]], width: int, height: int,
+        entry: tuple[int, int], exit_pos: tuple[int, int],
+        path: list[tuple[int, int]],
+        index: int = 0, delay: float = 0.05) -> None:
+
+    print("\033[2J", end="")
+    for i in range(1, len(path) + 1):
+        print("\033[2H", end="")
+        print(render_maze(
+            grid, width, height, entry, exit_pos, index, path[:i]))
+        time.sleep(delay)
+
+
+def entry_exit_handler(
+        grid: list[list[Cell]],
+        entry: tuple[int, int], exit: tuple[int, int]) -> None:
+    e_x, e_y = entry
+    o_x, o_y = exit
+
+    if grid[e_x][e_y].blocked:
+        raise ValueError("Entry can not be in the 42 blocks!")
+    if grid[o_x][o_y].blocked:
+        raise ValueError("Entry can not be in the 42 blocks!")
 
 
 def animate_maze(
@@ -96,18 +159,21 @@ def animate_maze(
     delay: float = 0.03
     grid = generate_grid(width, height)
     apply_pattern(grid, width, height)
-
-    if algo == "DFS":
-        print("\033[2J", end="")
-        for _ in dfs_maze(grid, width, height, seed):
-            print("\033[2H", end="")
-            print(render_maze(grid, width, height, entry, exit, index))
-            time.sleep(delay)
-    else:
-        print("\033[2J", end="")
-        for _ in prim_maze(grid, width, height, seed):
-            print("\033[2H", end="")
-            print(render_maze(grid, width, height, entry, exit, index))
-            time.sleep(delay)
-
+    try:
+        entry_exit_handler(grid, entry, exit)
+        if algo == "DFS":
+            print("\033[2J", end="")
+            for _ in dfs_maze(grid, width, height, seed):
+                print("\033[2H", end="")
+                print(render_maze(grid, width, height, entry, exit, index))
+                time.sleep(delay)
+        else:
+            print("\033[2J", end="")
+            for _ in prim_maze(grid, width, height, seed):
+                print("\033[2H", end="")
+                print(render_maze(grid, width, height, entry, exit, index))
+                time.sleep(delay)
+    except ValueError as error:
+        print(error)
+        sys.exit(1)
     return grid
