@@ -1,3 +1,5 @@
+"""Represent the maze into a hexadecimal wall."""
+
 from mazegen import Cell
 from mazegen.maze import moves
 
@@ -8,6 +10,15 @@ COLOR_EXIT = "\033[91m"
 
 
 def hexadecimal_wall(cell: Cell) -> str:
+    """OR each value with 1 and format the result as uppercase hexadecimal.
+    
+    Args:
+        cell: A cell object holding wall values.
+
+    Returns:
+        Corresponding value OR'd with 1, formatted as uppercase hexadecimal
+        with no 'Ox' prefix.
+    """
     value: int = 0
     if cell.walls["N"]:
         value |= 1
@@ -22,6 +33,21 @@ def hexadecimal_wall(cell: Cell) -> str:
 
 def convert_grid_to_hex(
         grid: list[list[Cell]], width: int, height: int) -> list[str]:
+    """Convert each cell's wall value in a grid to uppercase hexadecimal.
+    
+    Iterates over each row and column in the grid, using height and width as
+    bounds, and applies hexadecimal_wall() to each cell's wall value, and
+    joins each row's results into a single string..
+
+    Args:
+        grid: A 2D grid of Cell objects, each holding wall values to convert.
+        width: The number of columns in the grid.
+        height: The number of rows in the grid.
+
+    Returns:
+        List of strings, one per row, where each string is theconcatenation
+        of the uppercase hex wall values for that row. 
+    """
     hex_lines: list[str] = []
 
     for y in range(height):
