@@ -16,7 +16,7 @@ def solve_maze(grid: list[list[Cell]],
 
     cell_to_explore: deque[Cell] = deque()
     came_from: dict[tuple[int, int], Cell | None] = {}
-
+    current: Cell | None
     start_x, start_y = entry
     end_x, end_y = exit_
 
