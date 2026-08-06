@@ -16,6 +16,16 @@ class ConfigLoadError(Exception):
 
 
 def config_validator(config: dict[str, str]) -> None:
+    """Validate configuration.
+
+    Checks that all mandatory keys are present in the configuration.
+    
+    Args:
+        config: A dict of configuration keys to their values.
+
+    Raises:
+        ConfigLoadError: If config is missing mandatory keys.
+    """
     mandatory = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
     # SEED, #ALGO
     for key in mandatory:
@@ -24,6 +34,15 @@ def config_validator(config: dict[str, str]) -> None:
 
 
 def verify_optional(config: dict[str, str]) -> dict[str, str]:
+    """Validate optional configuration.
+    
+    Checks that all optional mandatory keys are present in the configuration.
+    Args:
+        config: A dict of configuration keys to their values.
+
+    Returns:
+        Dictionary containing the valid optional key and its value.
+    """
     optional = ['SEED', 'ALGO']
     bonuses: dict[str, str] = {}
     for key in optional:
@@ -33,6 +52,22 @@ def verify_optional(config: dict[str, str]) -> dict[str, str]:
 
 
 def load_config(filename: str) -> dict[str, str]:
+    """Parse a configuration file into a dictionary of string key-value pairs.
+    
+    Args:
+        filename: Path to a .txt file containing configuration in key=value
+    format, one pair per line.
+
+    Returns:
+        A dictionary mapping each configuration key to its value.
+
+    Raises:
+        FileNotFoundError: If file is not found.
+        PermissionError: If file can't be opened.
+        OSError: If file can't be read.
+        ConfigLoadError: If a line is not in key=value format, or if a key
+    appears more than once.
+    """
     try:
         with open(filename, mode="r") as file:
             lines = file.readlines()
@@ -81,8 +116,20 @@ def load_config(filename: str) -> dict[str, str]:
     return config
 
 
-# converting value of the dict to its data type
 def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
+    """Convert values of configuration to their corresponding data type.
+
+    Args:
+        config: A dictionary mapping each configuration key to its value.
+
+    Returns:
+        A dictionary mapping each configuration key to its value, converted
+        to the appropriate data type (e.g. int, bool, float).
+
+    Raises:
+        ValueError:  If a value cannot be converted to its expected type.
+        ConfigLoadError: If conversion errors are found.
+    """
     new_config: dict[str, Any] = {}
     errors: list[str] = []
 
@@ -97,7 +144,7 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
             new_value = value.lower()
             if new_value in ["true", "yes", "1"]:
                 new_config[key] = True
-            elif value in ["false", "no", "0"]:
+            elif new_value in ["false", "no", "0"]:
                 new_config[key] = False
             else:
                 errors.append(f"Invalid boolean for {key}: '{value}'."
@@ -106,7 +153,6 @@ def convert_conifg(config: dict[str, str]) -> dict[str, Any]:
         elif key in ["ENTRY", "EXIT"]:
             try:
                 value1, value2 = value.split(",")
-                # tuple[int, int]
                 new_config[key] = (int(value1), int(value2))
             except ValueError:
                 errors.append(f"Invalid coordinate for {key}: '{value}'."
