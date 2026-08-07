@@ -4,12 +4,6 @@ from mazegen import Cell
 from mazegen import MOVES
 
 
-RESET = "\033[0m"
-COLOR_PATH = "\033[93m"
-COLOR_ENTRY = "\033[92m"
-COLOR_EXIT = "\033[91m"
-
-
 def hexadecimal_wall(cell: Cell) -> str:
     """OR each value with 1 and format the result as uppercase hexadecimal.
 
@@ -83,38 +77,3 @@ def path_cells_from_directions(
         x, y = x + dx, y + dy
         cells.append((x, y))
     return cells
-
-
-def render_path(
-        grid: list[list[Cell]],
-        width: int,
-        height: int,
-        entry: tuple[int, int],
-        directions: list[str]) -> None:
-    """Print the maze grid, highlighting the cells along a given path.
-
-    Each cell is printed as a hexadecimal digit representing its
-    walls. Cells that lie on the path (derived from the entry point
-    and a sequence of directions) are printed in color.
-
-    Args:
-        grid: A 2D grid of Cell objects.
-        width: The number of columns in the grid.
-        height: The number of rows in the grid.
-        entry: The (x, y) coordinates of the path's starting cell.
-        directions: A sequence of directions describing the path
-            taken from the entry point.
-    """
-    path_set = set(path_cells_from_directions(entry, directions))
-
-    for y in range(height):
-        line = ""
-        for x in range(width):
-            digit = hexadecimal_wall(grid[x][y])
-
-            if (x, y) in path_set:
-                line += f"{COLOR_PATH}{digit}{RESET}"
-            else:
-                line += digit
-
-        print(line)
