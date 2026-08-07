@@ -202,6 +202,7 @@ def entry_exit_handler(
 def animate_maze(
         width: int, height: int, entry: tuple[int, int],
         exit: tuple[int, int], seed: int | None, algo: str,
+        perfect: bool = True,
         index: int = 0) -> list[list[Cell]]:
     """Animate frame by frame the building of the maze.
 
@@ -222,18 +223,23 @@ def animate_maze(
     """
     delay: float = 0.03
     grid = generated.generate_grid(width, height)
+
     apply_pattern(grid, width, height)
     try:
         entry_exit_handler(grid, entry, exit)
         if algo == "DFS":
             print("\033[2J", end="")
             for _ in generated.dfs_maze(grid, width, height, seed):
+                if not perfect:
+                    generated.unperfect_the_maze(grid, width, height)
                 print("\033[2H", end="")
                 print(render_maze(grid, width, height, entry, exit, index))
                 time.sleep(delay)
         else:
             print("\033[2J", end="")
             for _ in generated.prim_maze(grid, width, height, seed):
+                if not perfect:
+                    generated.unperfect_the_maze(grid, width, height)
                 print("\033[2H", end="")
                 print(render_maze(grid, width, height, entry, exit, index))
                 time.sleep(delay)

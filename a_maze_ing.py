@@ -44,7 +44,7 @@ def main() -> None:
 
     hexadecimal_maze = convert_grid_to_hex(grid, values.width, values.height)
 
-    with open("output_maze.txt", "w") as file:
+    with open(values.output_file, "w") as file:
         for row in hexadecimal_maze:
             print("".join(row), file=file)
 
@@ -52,7 +52,7 @@ def main() -> None:
         grid, values.height, values.width, values.entry, values.exit_maze)
     path = "".join(path_of_maze)
 
-    with open("output_maze.txt", "a") as file:
+    with open(values.output_file, "a") as file:
         entry = ",".join(str(value) for value in values.entry)
         exit_maze = ",".join(str(value) for value in values.exit_maze)
         file.write("\n" + entry + "\n")
@@ -78,7 +78,7 @@ def main() -> None:
                 grid = animate_maze(
                         values.width, values.height, values.entry,
                         values.exit_maze,
-                        None, values.algo, color)
+                        None, values.algo, values.perfect, color)
                 show_path = False
                 soluce = []
 
@@ -114,7 +114,7 @@ def main() -> None:
                 grid = animate_maze(
                                     values.width, values.height, values.entry,
                                     values.exit_maze,
-                                    None, values.algo, color)
+                                    None, values.algo, values.perfect, color)
                 show_path = False
                 soluce = []
 
