@@ -130,11 +130,11 @@ def render_maze(
                 canvas[cy][cx + i] = fill
 
             if not cell.walls["E"]:
-                canvas[cy][cx + cell_w] = fill
+                canvas[cy][cx + cell_w] = " "
 
             if not cell.walls["S"]:
                 for i in range(cell_w):
-                    canvas[cy + 1][cx + i] = fill
+                    canvas[cy + 1][cx + i] = " "
     if path:
         for (x1, y1), (x2, y2) in zip(path, path[1:]):
             dx, dy = x2 - x1, y2 - y1
