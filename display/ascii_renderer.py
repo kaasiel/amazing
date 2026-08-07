@@ -38,45 +38,40 @@ def path_cells_from_directions(
 
 RESET = "\033[0m"
 PALETTES = [
-    # 0: Classique (Blanc & Gris)
     {
-        "wall": "\033[38;5;255m",   # Blanc
-        "block": "\033[38;5;250m",  # Bleue
-        "entry": "\033[38;5;202m",  # Orange
-        "exit": "\033[38;5;51m",    # cyan
-        "path": "\033[38;5;226m",   # Jaune
+        "wall": "\033[38;5;255m",
+        "block": "\033[38;5;250m",
+        "entry": "\033[38;5;202m",
+        "exit": "\033[38;5;51m",
+        "path": "\033[38;5;226m",
     },
-    # 1: Cyberpunk / Neon (Cyan & Magenta)
     {
-        "wall": "\033[38;5;129m",    # Cyan
-        "block": "\033[38;5;203m",  # Noir/Gris
-        "entry": "\033[38;5;220m",  # Rose/Magenta
-        "exit": "\033[38;5;198m",    # Vert fluo
-        "path": "\033[38;5;159m",   # Jaune Or
+        "wall": "\033[38;5;129m",
+        "block": "\033[38;5;203m",
+        "entry": "\033[38;5;220m",
+        "exit": "\033[38;5;198m",
+        "path": "\033[38;5;159m",
     },
-    # 2: INDIGO
     {
-        "wall": "\033[38;5;63m",    # Vert fluo
-        "block": "\033[38;5;197m",   # Vert foncé
-        "entry": "\033[38;5;214m",  # Jaune
-        "exit": "\033[38;5;207m",  # Rouge
-        "path": "\033[38;5;141m",    # Cyan
+        "wall": "\033[38;5;63m",
+        "block": "\033[38;5;197m",
+        "entry": "\033[38;5;214m",
+        "exit": "\033[38;5;207m",
+        "path": "\033[38;5;141m",
     },
-    # 3: Lave / Feu (Orange & Rouge)
     {
-        "wall": "\033[38;5;208m",   # Orange
-        "block": "\033[38;5;88m",   # Rouge foncé
-        "entry": "\033[38;5;51m",   # Cyan
-        "exit": "\033[38;5;46m",    # Vert
-        "path": "\033[38;5;196m",   # Rouge vif
+        "wall": "\033[38;5;208m",
+        "block": "\033[38;5;88m",
+        "entry": "\033[38;5;51m",
+        "exit": "\033[38;5;46m",
+        "path": "\033[38;5;196m",
     },
-    # 4: Royal
     {
-        "wall": "\033[38;5;93m",    # Pourpre Royal
-        "block": "\033[38;5;29m",   # Émeraude Profond (non fluo)
-        "entry": "\033[38;5;178m",  # Or Vieux
-        "exit": "\033[38;5;161m",   # Prune / Rubis
-        "path": "\033[38;5;216m",  # Pêche / Saumon
+        "wall": "\033[38;5;93m",
+        "block": "\033[38;5;29m",
+        "entry": "\033[38;5;178m",
+        "exit": "\033[38;5;161m",
+        "path": "\033[38;5;216m",
     },
 ]
 
