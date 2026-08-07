@@ -19,6 +19,7 @@ except ImportError as e:
 
 class ConfigLoadError(Exception):
     """Raised when a configuration file fails to load or validate."""
+
     ...
 
 
@@ -192,6 +193,7 @@ class Validate_value(BaseModel):
         seed: Random seed used to make maze generation reproducible.
         algo: Name of the algorithm used to generate the maze.
     """
+
     width: int = Field(ge=6, le=100)
     height: int = Field(ge=5, le=100)
     entry: tuple[int, int] = Field()

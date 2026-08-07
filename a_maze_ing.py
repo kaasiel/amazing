@@ -1,3 +1,5 @@
+"""A-Maze-ing: generates and solves ASCII mazes from a config file."""
+
 from display import animate_maze, render_maze, animate_path
 from display import path_cells_from_directions, get_maze_config
 import sys
@@ -9,6 +11,27 @@ from display.hexadecimal_wall import convert_grid_to_hex
 
 
 def main() -> None:
+    """Entry point for the A-Maze-ing program.
+
+    Reads a maze configuration file from the command line, generates a maze
+    using the specified algorithm, writes the maze (in hexadecimal wall
+    format) along with its entry/exit coordinates and solved path to
+    "output_maze.txt", then launches an interactive menu allowing the user to:
+        1. Re-generate the maze with a new random layout
+        2. Show or hide the solution path from entry to exit
+        3. Rotate the maze's color scheme
+        4. Switch the generation algorithm between DFS and PRIM
+        5. Quit the program
+
+    Args:
+        None (reads the config path from sys.argv[1]).
+
+    Raises:
+        SystemExit: If the number of command-line arguments is incorrect.
+
+    Returns:
+        None
+    """
     if len(argv) != 2:
         print("Usage a_maze_ing.py <config.txt>")
         sys.exit(1)
@@ -49,7 +72,7 @@ def main() -> None:
             print("4- Change algo")
             print("5- Quit")
 
-            choice = input("Choice? (1-4):")
+            choice = input("Choice? (1-5):")
 
             if choice == "1":
                 grid = animate_maze(

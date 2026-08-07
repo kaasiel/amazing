@@ -76,7 +76,6 @@ def path_cells_from_directions(
         starting with entry and including every cell reached after
         applying each direction.
     """
-
     x, y = entry
     cells: list[tuple[int, int]] = [(x, y)]
     for d in directions:

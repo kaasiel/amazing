@@ -1,3 +1,5 @@
+"""Ascii_renderer contains all the function related to the Maze animation."""
+
 from mazegen import Cell
 from mazegen import MazeGenerator, MOVES
 from .pattern import apply_pattern
@@ -25,7 +27,6 @@ def path_cells_from_directions(
         starting with entry and including every cell reached after
         applying each direction.
     """
-
     x, y = entry
     cells: list[tuple[int, int]] = [(x, y)]
     for d in directions:
@@ -102,7 +103,6 @@ def render_maze(
     Returns:
         A string representation of the rendered maze.
     """
-
     pal = PALETTES[index % len(PALETTES)]
     WALL = f"{pal['wall']}█{RESET}"
     PATH_FILL = f"{pal['path']}█{RESET}"
@@ -163,8 +163,7 @@ def animate_path(
         entry: tuple[int, int], exit_pos: tuple[int, int],
         path: list[tuple[int, int]],
         index: int = 0, delay: float = 0.05) -> None:
-    """Animate a solved path being traced through the maze in the
-    terminal, revealing one more cell of the path on each frame.
+    """Animate the solution of the maze.
 
     Args:
         grid: A 2D grid of Cell objects.
@@ -178,7 +177,6 @@ def animate_path(
         delay: Seconds to pause between animation frames. Defaults
             to 0.05.
     """
-
     print("\033[2J", end="")
     for i in range(1, len(path) + 1):
         print("\033[2H", end="")
@@ -190,15 +188,13 @@ def animate_path(
 def entry_exit_handler(
         grid: list[list[Cell]],
         entry: tuple[int, int], exit: tuple[int, int]) -> None:
-    """Open the maze's entry and exit points by removing the
-    boundary walls at those cells.
+    """Handle the overlaping of entry and exit with 42 blocks.
 
     Args:
         grid: A 2D grid of Cell objects.
         entry: The (x, y) coordinates of the maze's entry point.
         exit: The (x, y) coordinates of the maze's exit point.
     """
-
     e_x, e_y = entry
     o_x, o_y = exit
 
@@ -212,8 +208,7 @@ def animate_maze(
         width: int, height: int, entry: tuple[int, int],
         exit: tuple[int, int], seed: int | None, algo: str,
         index: int = 0) -> list[list[Cell]]:
-    """Generate a maze step by step, animating each step in the
-    terminal as it's built.
+    """Animate frame by frame the building of the maze.
 
     Args:
         width: The number of columns in the grid.
@@ -230,7 +225,6 @@ def animate_maze(
     Returns:
         The fully generated 2D grid of Cell objects.
     """
-
     delay: float = 0.03
     grid = generated.generate_grid(width, height)
     apply_pattern(grid, width, height)

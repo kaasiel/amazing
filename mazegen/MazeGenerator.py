@@ -18,6 +18,7 @@ MOVES: dict[str, tuple[int, int]] = {
 
 class Cell:
     """A single cell in the maze grid, tracking its position and state.
+
     Attributes:
         x: Row coordinate of the cell.
         y: Column coordinate of the cell.
@@ -28,6 +29,12 @@ class Cell:
     """
 
     def __init__(self, x: int, y: int) -> None:
+        """Initialize a Cell with coordinates, walls, and default state.
+
+        Args:
+            x: The column index of the cell in the grid.
+            y: The row index of the cell in the grid.
+        """
         self.x = x
         self.y = y
         self.walls = {"N": True,
@@ -50,6 +57,7 @@ class MazeGenerator:
     """
 
     def __init__(self) -> None:
+        """Initialize self in Mazegenerator."""
         pass
 
     def generate_grid(self, width: int, height: int) -> list[list[Cell]]:
@@ -62,7 +70,6 @@ class MazeGenerator:
         Returns:
             A 2D grid of Cell objects, with height rows and width columns.
         """
-
         grid = [[Cell(x, y) for y in range(height)] for x in range(width)]
         return grid
 
@@ -70,7 +77,7 @@ class MazeGenerator:
             self,
             x: int, y: int, grid: list[list[Cell]],
             width: int, height: int) -> list[tuple[str, Cell]]:
-        """Finds all unvisited neighboring cells of the cell at (x, y).
+        """Find all unvisited neighboring cells of the cell at (x, y).
 
         Args:
             x: Row coordinate of the cell.
@@ -84,7 +91,6 @@ class MazeGenerator:
             cell that has not yet been visited and lies within the grid
             bounds.
         """
-
         neighbors: list[tuple[str, Cell]] = []
 
         for direction, (dx, dy) in MOVES.items():
@@ -98,7 +104,7 @@ class MazeGenerator:
 
     def remove_wall(
             self, Current: Cell, direction: str, neighbor: Cell) -> None:
-        """Removes the wall between two adjacent cells on both sides.
+        """Remove the wall between two adjacent cells on both sides.
 
         Args:
             Current: The current cell.
@@ -106,14 +112,14 @@ class MazeGenerator:
                 "S", "E", "W").
             neighbor: The cell adjacent to Current in the given direction.
         """
-
         Current.walls[direction] = False
         neighbor.walls[OPPOSITES[direction]] = False
 
     def dfs_maze(
             self, grid: list[list[Cell]], width: int, height: int,
             seed: int | None) -> Generator[None, None, None]:
-        """Generates a maze using randomized depth-first search (DFS),
+        """Generate a maze using randomized depth-first search (DFS).
+
         removing walls as it visits each cell.
         Yields after each step so the generation can be animated.
 
@@ -126,7 +132,6 @@ class MazeGenerator:
         Yields:
             None after each step of the algorithm.
         """
-
         if seed is not None:
             random.seed(seed)
         stack: list[Cell] = []
@@ -150,8 +155,10 @@ class MazeGenerator:
             yield
 
     def is_open(self, grid: list[list[Cell]], x: int, y: int) -> bool:
-        """Checks whether the 3x3 block of cells starting at (x, y) has
-        no internal walls between them, forming a single open area.
+        """Check 3x3 block of cells starting at (x, y).
+
+        verify that the 3x3 are has no internal walls between them,
+        forming a single open area.
 
         Args:
             grid: A 2D grid of Cell objects.
@@ -162,7 +169,6 @@ class MazeGenerator:
             True if all cells in the 3x3 block are mutually connected
             (no walls between them), False otherwise.
         """
-
         for i in range(3):
             for j in range(3):
                 cx, cy = x + i, y + j
@@ -177,7 +183,7 @@ class MazeGenerator:
 
     def verify_3x3(
             self, grid: list[list[Cell]], width: int, height: int) -> bool:
-        """Checks whether the grid contains any fully open 3x3 area.
+        """Check whether the grid contains any fully open 3x3 area.
 
         Args:
             grid: A 2D grid of Cell objects.
@@ -188,7 +194,6 @@ class MazeGenerator:
             True if a 3x3 open area exists anywhere in the grid, False
             otherwise.
         """
-
         for x in range(width - 2):
             for y in range(height - 2):
                 if self.is_open(grid, x, y):
@@ -197,7 +202,9 @@ class MazeGenerator:
 
     def unperfect_the_maze(
             self, grid: list[list[Cell]], width: int, height: int) -> None:
-        """Randomly removes some walls from a perfect maze to introduce
+        """Remove extra walls to mane the maze not perfect.
+
+        Randomly removes some walls from a perfect maze to introduce
         loops, turning it into an imperfect maze. Each wall has
         a small chance of being removed, unless doing so would create a
         fully open 3x3 area, in which case the wall is restored.
@@ -207,8 +214,7 @@ class MazeGenerator:
             width: The number of columns in the grid.
             height: The number of rows in the grid.
         """
-
-        ratio: float = 0.1
+        ratio: float = 0.3
         for x in range(width):
             for y in range(height):
                 cell = grid[x][y]
@@ -251,7 +257,6 @@ class MazeGenerator:
             is removed), allowing the caller to observe the maze being
             built incrementally.
         """
-
         if seed is not None:
             random.seed(seed)
 
@@ -287,8 +292,7 @@ class MazeGenerator:
                    width: int,
                    entry: tuple[int, int],
                    exit_: tuple[int, int]) -> list[str]:
-        """Find the shortest path from entry to exit using breadth-first
-        search.
+        """Find the shortest path from entry to exit using BFS.
 
         Args:
             grid: A 2D grid of Cell objects representing the maze layout.
@@ -300,7 +304,6 @@ class MazeGenerator:
             A list of directions ("N", "E", "S", "W") representing
         the shortest path from entry to exit.
         """
-
         for row in grid:
             for cell in row:
                 cell.visited = False
