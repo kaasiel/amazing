@@ -230,19 +230,19 @@ def animate_maze(
         if algo == "DFS":
             print("\033[2J", end="")
             for _ in generated.dfs_maze(grid, width, height, seed):
-                if not perfect:
-                    generated.unperfect_the_maze(grid, width, height)
                 print("\033[2H", end="")
                 print(render_maze(grid, width, height, entry, exit, index))
                 time.sleep(delay)
+            if not perfect:
+                generated.unperfect_the_maze(grid, width, height)
         else:
             print("\033[2J", end="")
             for _ in generated.prim_maze(grid, width, height, seed):
-                if not perfect:
-                    generated.unperfect_the_maze(grid, width, height)
                 print("\033[2H", end="")
                 print(render_maze(grid, width, height, entry, exit, index))
                 time.sleep(delay)
+            if not perfect:
+                generated.unperfect_the_maze(grid, width, height)
     except ValueError as error:
         print(error)
         sys.exit(1)
