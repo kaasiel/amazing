@@ -40,7 +40,7 @@ def main() -> None:
     values = get_maze_config(argv[1])
     grid = animate_maze(
         values.width, values.height, values.entry, values.exit_maze,
-        values.seed, values.algo)
+        values.seed, values.algo, values.perfect)
 
     hexadecimal_maze = convert_grid_to_hex(grid, values.width, values.height)
 

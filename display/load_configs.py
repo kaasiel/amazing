@@ -35,8 +35,9 @@ def config_validator(config: dict[str, str]) -> None:
         ConfigLoadError: If config is missing mandatory keys.
     """
     mandatory = ['WIDTH', 'HEIGHT', 'ENTRY', 'EXIT', 'OUTPUT_FILE', 'PERFECT']
+    standard_key = {key.upper() for key in config}
     for key in mandatory:
-        if key not in config:
+        if key not in standard_key:
             raise ConfigLoadError(f"Error: Missing required key {key}")
 
 
@@ -61,6 +62,10 @@ def verify_optional(config: dict[str, str]) -> dict[str, str]:
 
 def load_config(filename: str) -> dict[str, str]:
     """Parse a configuration file into a dictionary of string key-value pairs.
+
+    Keys are case-insensitive: they are normalized to upper case, so
+    'width=20' and 'WIDTH=20' are treated the same. Values are left
+    untouched.
 
     Args:
         filename: Path to a .txt file containing configuration in key=value
@@ -102,7 +107,7 @@ def load_config(filename: str) -> dict[str, str]:
             continue
 
         key, value = new_line.split("=", 1)
-        key = key.strip()
+        key = key.strip().upper()
         value = value.strip()
 
         if not key:
@@ -165,6 +170,10 @@ def convert_config(config: dict[str, str]) -> dict[str, Any]:
             except ValueError:
                 errors.append(f"Invalid coordinate for {key}: '{value}'."
                               "Expected format 'x,y'.")
+
+        elif key == "ALGO":
+            new_config[key] = value.strip().upper()
+
         else:
             new_config[key] = value
 
@@ -194,8 +203,8 @@ class Validate_value(BaseModel):
         algo: Name of the algorithm used to generate the maze.
     """
 
-    width: int = Field(ge=6, le=100)
-    height: int = Field(ge=5, le=100)
+    width: int = Field(ge=3, le=100)
+    height: int = Field(ge=3, le=100)
     entry: tuple[int, int] = Field()
     exit_maze: tuple[int, int] = Field()
     output_file: str = Field(default="output_maze.txt",
@@ -230,10 +239,6 @@ class Validate_value(BaseModel):
             raise ValueError(
                 "Exit and entry cannot be at the same coordinates"
                 )
-        if self.width < 7:
-            raise ValueError("Width too small, can not print 42 pattern!")
-        if self.height < 7:
-            raise ValueError("Height too small, can not print 42 pattern!")
         if self.algo != "DFS" and self.algo != "PRIM":
             raise ValueError("Wrong algorithm it's either DFS or PRIM!")
         return self

@@ -201,7 +201,7 @@ def entry_exit_handler(
 
 def animate_maze(
         width: int, height: int, entry: tuple[int, int],
-        exit: tuple[int, int], seed: int | None, algo: str,
+        exit_maze: tuple[int, int], seed: int | None, algo: str,
         perfect: bool = True,
         index: int = 0) -> list[list[Cell]]:
     """Animate frame by frame the building of the maze.
@@ -210,11 +210,13 @@ def animate_maze(
         width: The number of columns in the grid.
         height: The number of rows in the grid.
         entry: The (x, y) coordinates of the maze's entry point.
-        exit: The (x, y) coordinates of the maze's exit point.
+        exit_maze: The (x, y) coordinates of the maze's exit point.
         seed: Optional seed for the random number generator, to make
             maze generation reproducible. If None, generation is
             non-deterministic.
         algo: The generation algorithm to use (e.g. "prim" or "dfs").
+        perfect: If False, extra walls are removed after generation
+            to introduce loops (non-perfect maze). Defaults to True.
         index: Starting index for the animation frame counter.
             Defaults to 0.
 
@@ -223,15 +225,18 @@ def animate_maze(
     """
     delay: float = 0.03
     grid = generated.generate_grid(width, height)
-
-    apply_pattern(grid, width, height)
+    if width >= 7 and height >= 7:
+        apply_pattern(grid, width, height)
+    else:
+        print("Dimentions too small to apply 42 pattern")
     try:
-        entry_exit_handler(grid, entry, exit)
+        entry_exit_handler(grid, entry, exit_maze)
         if algo == "DFS":
             print("\033[2J", end="")
             for _ in generated.dfs_maze(grid, width, height, seed):
                 print("\033[2H", end="")
-                print(render_maze(grid, width, height, entry, exit, index))
+                print(render_maze(
+                    grid, width, height, entry, exit_maze, index))
                 time.sleep(delay)
             if not perfect:
                 generated.unperfect_the_maze(grid, width, height)
@@ -239,11 +244,12 @@ def animate_maze(
             print("\033[2J", end="")
             for _ in generated.prim_maze(grid, width, height, seed):
                 print("\033[2H", end="")
-                print(render_maze(grid, width, height, entry, exit, index))
+                print(render_maze(
+                    grid, width, height, entry, exit_maze, index))
                 time.sleep(delay)
             if not perfect:
                 generated.unperfect_the_maze(grid, width, height)
-    except ValueError as error:
+    except Exception as error:
         print(error)
         sys.exit(1)
     return grid

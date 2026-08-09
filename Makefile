@@ -26,6 +26,9 @@ lint-strict:
 	$(FLAKE8) . --exclude=$(VENV)
 	$(MYPY) . --strict --exclude $(VENV)
 
+build:
+	$(PIP) install mazegen-1.0.0-py3-none-any.whl
+
 clean:
 	@rm -rf __pycache__ .mypy_cache .pytest_cache
 	@find . -type d -name "__pycache__" -exec rm -rf {} +

@@ -71,6 +71,63 @@ PERFECT=true
 
 Once the maze is generated and solved, an `output_maze.txt` file is written containing the hexadecimal wall representation of the maze, the entry/exit coordinates, and the solution path. During execution, an interactive menu lets you regenerate the maze, show/hide the solution path, rotate the color palette, and switch between DFS and Prim generation.
 
+## Reusable module (`mazegen`)
+
+The maze-generation logic is decoupled from the terminal app and packaged as a standalone module, `mazegen`, so it can be reused in another project independently of the CLI, the config file, or the ASCII renderer. It is built as a pip-installable package (`mazegen-*.whl` / `.tar.gz`, at the root of this repository, built from `pyproject.toml`).
+
+```bash
+pip install mazegen-1.0.0-py3-none-any.whl
+```
+
+### Basic usage
+
+```python
+from mazegen import MazeGenerator
+
+mg = MazeGenerator()
+
+width, height = 10, 10
+grid = mg.generate_grid(width, height)
+
+# dfs_maze / prim_maze are generators: each step yields once a wall is
+# carved, which is what lets the CLI animate the build. To build the
+# whole maze at once, just exhaust the generator:
+for _ in mg.dfs_maze(grid, width, height, seed=42):
+    pass
+```
+
+### Custom parameters
+
+- `generate_grid(width, height)` — grid size.
+- `dfs_maze(grid, width, height, seed)` / `prim_maze(grid, width, height, seed)` — pick the generation algorithm; `seed` makes the maze reproducible (`None` for a random one each run).
+- `unperfect_the_maze(grid, width, height)` — optional, removes extra walls to introduce loops (non-perfect maze), while still avoiding 3x3+ open areas.
+
+### Accessing the generated structure and a solution
+
+The maze is returned as a `grid: list[list[Cell]]`. Each `Cell` has `x`, `y`, and a `walls` dict (`{"N": bool, "S": bool, "E": bool, "W": bool}`, `True` meaning the wall is closed):
+
+```python
+grid[0][0].walls  # e.g. {'N': True, 'S': False, 'E': True, 'W': True}
+```
+
+The shortest path between two cells is obtained with `solve_maze`, which returns a list of `"N"/"E"/"S"/"W"` moves:
+
+```python
+path = mg.solve_maze(grid, height, width, entry=(0, 0), exit_=(width - 1, height - 1))
+print("".join(path))  # e.g. "SSENNESS..."
+```
+
+Note that this in-memory `Cell`-based structure is not the same format as the `output_maze.txt` hexadecimal file written by the CLI — that conversion is handled separately by `display/hexadecimal_wall.py`.
+
+## Project management
+
+- **Roles**: 
+*belaindr* was the group lead and took charge of the research/algorithm side, the ASCII printing, and the frame-by-frame animation. Beyond the file-by-file split listed under Contributors, this was the main division of work between the two members.
+*vrahariv* role was in debugging and doing the documentation of th eentire project, she made sure all varaible was in the right place and all the converter worked fine.
+- **Planning and how it evolved**: the initial plan was to use MLX with 2D pixel-art assets for the visual rendering. As the deadline approached, the team dropped MLX in favor of a simpler terminal-based ASCII renderer to make sure a working, polishable version could be delivered in time.
+- **What worked well / what could be improved**: the ASCII rendering works and delivers the required animation and interactivity, but it still has a few bugs that a graphical MLX renderer would likely avoid or make easier to fix.
+- **Tools used**: Claude was used specifically to research and compare maze-generation algorithms, and to research frame-by-frame animation techniques for the terminal renderer (see AI usage above).
+
 ## Resources
 
 - [Codeacademy — Depth-First Search (DFS) Algorithm Explained](https://www.codecademy.com/article/depth-first-search-dfs-algorithm) — overview of DFS-based ("recursive backtracker") and Prim's-algorithm-based maze generation.
