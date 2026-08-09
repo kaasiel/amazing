@@ -196,7 +196,7 @@ def entry_exit_handler(
     if grid[e_x][e_y].blocked:
         raise ValueError("Entry can not be in the 42 blocks!")
     if grid[o_x][o_y].blocked:
-        raise ValueError("Entry can not be in the 42 blocks!")
+        raise ValueError("Exit can not be in the 42 blocks!")
 
 
 def animate_maze(

@@ -203,8 +203,8 @@ class Validate_value(BaseModel):
         algo: Name of the algorithm used to generate the maze.
     """
 
-    width: int = Field(ge=3, le=100)
-    height: int = Field(ge=3, le=100)
+    width: int = Field(ge=3, le=60)
+    height: int = Field(ge=3, le=50)
     entry: tuple[int, int] = Field()
     exit_maze: tuple[int, int] = Field()
     output_file: str = Field(default="output_maze.txt",
