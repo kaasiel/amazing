@@ -1,0 +1,13 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Type/lint caches
+.mypy_cache/
+.flake8_cache/
+venv/
+
+# Build / packaging artifacts
+build/
+dist/
