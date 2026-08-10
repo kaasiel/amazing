@@ -218,6 +218,8 @@ class MazeGenerator:
         for x in range(width):
             for y in range(height):
                 cell = grid[x][y]
+                if cell.blocked:
+                    continue
                 for direction, (dx, dy) in MOVES.items():
                     if not cell.walls[direction]:
                         continue
@@ -229,6 +231,8 @@ class MazeGenerator:
                         continue
 
                     neighbor = grid[nx][ny]
+                    if neighbor.blocked:
+                        continue
                     self.remove_wall(cell, direction, neighbor)
 
                     if self.verify_3x3(grid, width, height):

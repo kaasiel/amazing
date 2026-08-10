@@ -239,7 +239,11 @@ def animate_maze(
                     grid, width, height, entry, exit_maze, index))
                 time.sleep(delay)
             if not perfect:
+                print("\033[2H", end="")
+                print("\033[2J", end="")
                 generated.unperfect_the_maze(grid, width, height)
+                print(render_maze(
+                    grid, width, height, entry, exit_maze, index))
         else:
             print("\033[2J", end="")
             for _ in generated.prim_maze(grid, width, height, seed):
@@ -248,7 +252,11 @@ def animate_maze(
                     grid, width, height, entry, exit_maze, index))
                 time.sleep(delay)
             if not perfect:
+                print("\033[2H", end="")
+                print("\033[2J", end="")
                 generated.unperfect_the_maze(grid, width, height)
+                print(render_maze(
+                        grid, width, height, entry, exit_maze, index))
     except Exception as error:
         print(error)
         sys.exit(1)
