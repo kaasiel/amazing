@@ -1,7 +1,7 @@
 #
-width=30
-HEIGHT=20
-ENTRY=1,1
-EXIT=19,19
-OUTPUT_FILE=mazepath.txt
+width=10
+HEIGHT=10
+ENTRY=2,2
+EXIT=9,9
+OUTPUT_FILE=maze.txt
 PERFECT=true
